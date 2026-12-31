@@ -1,0 +1,60 @@
+/* CDRRESET.C -- CDR accumulated fields reset; cDR flag filter. Boundary: a reasoned choice (name family, calls), allowed by the ROM link, not recovered.
+ * 2 C function(s).
+ */
+#include "TYPES.H"
+#include "BUFPOOL.H"
+#include "CARDSLOT.H"
+#include "CDRRECT.H"
+#include "CALLBUFS.H"
+#include "APDUFN.H"
+#include "CARD.H"
+#include "GLOBALS.H"
+
+#include "NCCSESS.H"
+
+#include <STRING.H>   /* memcpy, memset, strlen, strncat: library calls */
+
+
+/* ---- functions this module calls ---- */
+
+/* ---- functions defined in this module ---- */
+void cdr_accum_fields_reset(uint8_t flags);
+
+void cdr_accum_fields_reset(uint8_t flags)
+{
+    uint8_t v;
+    if (flags & 4) {
+        if (call_mode_sel_code == 0xff) {
+            if (call_route_index_sel == 0xff)
+                v = rate_triple_0.f.cdr_accum_byte_cfg;
+            else
+                v = call_route_index_sel;
+        } else
+            v = call_mode_sel_code;
+        if (dial_pack_flag_f930 == 0)
+            cdr_accum_state_flags = 0;
+        else
+            cdr_accum_state_flags = 1;
+        cdr_call_record_byte = v;
+        memset(dial_digits.raw, 0xee, 10);
+        call_charge_accum_a = 0;
+        call_charge_total = 0;
+    }
+    if (flags & 2) {
+        if (dial_pack_flag_f930 == 0) {
+            cdr_accum_state_flags = 0;
+            memset(cdr_card_digits_rec, 0xee, 12);
+            memset(cdr_card_bin_rec.raw, 0, 2);
+            memset(cdr_card_bin_rec.f.cdr_swipe_byte_rec, 0, 2);
+        } else {
+            cdr_accum_state_flags = 1;
+            memset(cdr_card_digits_rec, 0, 20);
+        }
+        memset(card_digits, 0xee, 10);
+        memset(card_swipe_field_buf, 0xee, 20);
+        call_setup_sel_index = 0;
+        memset(auth_stage, 0, 8);
+    }
+    if (flags & 1)
+        call_charge_seq_counter = seq_counter_next_nonzero();
+}

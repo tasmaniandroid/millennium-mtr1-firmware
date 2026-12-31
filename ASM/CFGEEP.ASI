@@ -1,0 +1,130 @@
+; CFGEEP.ASI -- serial EEPROM word read/write (MTR1 window 11, 74A0h-7564h and 7599h-75D3h minus the two C
+; helpers).  Hand-written: register convention (HL = base / mode, arguments also read from the stack frame of the
+; caller's far-call).  The EEPROM data input is port 40h bit 0..: in0 a,(80h) shifted into HL; chip select is
+; port 40h (shadow port40_out_shadow F450, written through port 60h), the clock/data latch port 41h.
+; 74A0 eeprom_read_words(dst, nbytes): rounds nbytes up to even, enters the shared read loop.
+_eeprom_read_words::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	pop	ix
+	ld	a,e
+	inc	a
+	and	a,0feh
+	ld	b,a
+	ld	c,0h
+	jr	L7r_loop
+; 74B9 eeprom_read_words_rel_far(base, off): reads from word offset off, 2 bytes
+_eeprom_read_words_rel_far::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	pop	ix
+	ld	d,0h
+	add	hl,de
+	ld	b,2h
+	ld	c,e
+L7r_loop:
+	ex	de,hl
+L7r_next:
+	push	bc
+	ld	a,80h
+	call	_eeprom_send_cmd
+	in0	a,(40h)
+	and	a,0feh
+	out0	(40h),a
+	ld	b,11h
+	ld	hl,0h
+L7r_bit:
+	in0	a,(80h)
+	rrca
+	rrca
+	rrca
+	rrca
+	adc	hl,hl
+	call	_eeprom_clock_bit
+	dec	b
+	jr	nz,L7r_bit
+	call	_eeprom_deselect
+	ld	a,h
+	ld	(de),a
+	inc	de
+	ld	a,l
+	ld	(de),a
+	inc	de
+	pop	bc
+	inc	c
+	inc	c
+	dec	b
+	dec	b
+	jp	nz,L7r_next
+	ret
+; 7504 write enable (l = 0) / disable: not called from anywhere in this ROM
+	ld	a,l
+	and	a,a
+	jr	nz,L7r_dis
+	ld	a,30h
+	ld	c,0h
+	call	_eeprom_send_cmd
+	call	_eeprom_deselect
+	ld	a,20h
+	ld	c,0h
+	call	_eeprom_send_cmd
+	jr	_eeprom_deselect
+L7r_dis:
+	ld	a,0h
+	ld	c,0h
+	call	_eeprom_send_cmd
+	jr	_eeprom_deselect
+; 7524 eeprom_write_word(mode, src, off): mode 0 = write enable + write word at src+off, else write disable
+_eeprom_write_word::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	ld	c,(ix+8h)
+	ld	b,(ix+9h)
+	pop	ix
+	ld	a,l
+	and	a,a
+	jr	nz,L7w_dis
+	ld	a,30h
+	push	bc
+	call	_eeprom_send_cmd
+	call	_eeprom_deselect
+	pop	bc
+	ex	de,hl
+	ld	b,0h
+	add	hl,bc
+	ld	d,(hl)
+	inc	hl
+	ld	e,(hl)
+	ld	a,40h
+	call	_eeprom_send_cmd
+	ex	de,hl
+	call	_eeprom_shift_out_word
+	ld	h,l
+	call	_eeprom_shift_out_word
+	jr	_eeprom_deselect
+L7w_dis:
+	ld	a,0h
+	ld	c,0h
+	call	_eeprom_send_cmd
+; 7565 eeprom_deselect: chip select and clock low, one more clock, restore interrupts
+_eeprom_deselect::
+	in0	a,(40h)
+	and	a,0feh
+	out0	(40h),a
+	ld	a,(_port40_out_shadow)
+	and	a,0bfh
+	ld	(_port40_out_shadow),a
+	out0	(60h),a
+	call	_eeprom_clock_bit
+	jp	_crit_exit_keep_ix
+	.extern	_port40_out_shadow
+	.extern	_crit_exit_keep_ix

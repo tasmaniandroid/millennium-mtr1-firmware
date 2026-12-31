@@ -1,0 +1,54 @@
+; SIONCC_8.ASI: crc16_table_calc @ 03:7f94 (77 B) -- hand-written routine (MTR1: no _accum entry; table is the resident crc16_arc_res_tbl)
+;------------------------------------------------------------------------------
+; crc16_table_calc  (bank 03 7f94-7fe0, 77 B)
+; Local labels L<addr> = MTR1 logical branch targets.
+;------------------------------------------------------------------------------
+_CRC16_TABLE_CALC::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	ld	c,(ix+8h)
+	ld	b,(ix+9h)
+	pop	ix
+	push	ix
+	push	bc
+	push	de
+	pop	ix
+	ld	bc,0h
+L7fb3:
+	push	hl
+	ld	a,(ix+0h)
+	inc	ix
+	xor	c
+	ld	l,a
+	ld	h,0h
+	add	hl,hl
+	ld	de,_crc16_arc_res_tbl
+	add	hl,de
+	ld	a,(hl)
+	xor	b
+	ld	c,a
+	inc	hl
+	ld	b,(hl)
+	pop	hl
+	ld	de,1h
+	xor	a
+	sbc	hl,de
+	jr	nz,L7fb3
+	pop	hl
+	pop	ix
+	ld	(hl),c
+	ld	a,(hl)
+	sub	c
+	jr	nz,L7fdc
+	inc	hl
+	ld	(hl),b
+	ld	a,(hl)
+	sub	b
+L7fdc:
+	ld	hl,0h
+	ld	l,a
+	ret
+	.extern	_crc16_arc_res_tbl

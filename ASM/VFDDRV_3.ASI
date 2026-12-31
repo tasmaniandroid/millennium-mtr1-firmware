@@ -1,0 +1,14 @@
+; VFDDRV_3.ASI: vfd_status_read @ w11:7d9e (20 B) -- hand-written routine (MTR1 PBAXS05)
+_VFD_STATUS_READ::
+	call	__di
+	ld	a,(_eeprom_ctrl_shadow)
+	or	a,20h
+	and	a,0bfh
+	out	(41h),a
+	in0	a,(0a0h)
+	ld	l,a
+	call	_crit_exit_keep_ix
+	ret
+	.extern	__di
+	.extern	_eeprom_ctrl_shadow
+	.extern	_crit_exit_keep_ix

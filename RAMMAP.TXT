@@ -1,0 +1,779 @@
+RAMMAP.TXT -- the RAM map (common area 1, logical 8000h = physical 40000h; CBR 38h): every cell, its size, type and
+the unit that lays it down.  Two segments as in 2.11: RAM8 (8000h-8041h, below the C library) and BSS (the library's ERRNO and
+MMU180 at 8042h-80BDh, then the map to F9FFh).  The units are linked in address order right after ABSSYMS, so every
+address follows from FW.LNK's order; a cell indented under another lies inside it (MODULES\RAMAnn.ASM lays the container
+down with its cells as labels; see NOTES.TXT).  Generated with the tree.
+
+  addr   size   name                              type                              unit
+  8000h    60 B  provision_table_checksum          struct provision_table            MODULES\RAMA00.ASM
+  8008h     1 B    sys_status_flags_8008           uint8_t                           MODULES\RAMA00.ASM
+  800Eh     4 B    call_amount_long                uint32_t                          MODULES\RAMA00.ASM
+  803Dh     1 B  hw_init_flag_803d                 uint8_t                           MODULES\RAM8000.C
+  803Eh     2 B  sram_magic_marker_a               uint16_t                          MODULES\RAM8000.C
+  8040h     2 B  sram_magic_8040                   uint16_t                          MODULES\RAM8000.C
+  8042h     2 B  _errno                            int                               SC180.LIB ERRNO
+  8044h   122 B  __bank_sp                         (bank stack from 8046h)           SC180.LIB MMU180
+  80BEh     2 B  sram_magic_marker_c               uint16_t                          MODULES\RAMC00.C
+  80C0h     2 B  rst_frame_ptr                     uint16_t                          MODULES\RAMC00.C
+  80C2h     2 B  rst_save_bc                       uint16_t                          MODULES\RAMC00.C
+  80C4h     2 B  rst_save_de                       uint16_t                          MODULES\RAMC00.C
+  80C6h     2 B  rst_save_hl                       uint16_t                          MODULES\RAMC00.C
+  80C8h     2 B  sram_magic_marker_d               uint16_t                          MODULES\RAMC00.C
+  810Ah     2 B  sram_integrity_magic_810a         uint16_t                          MODULES\RAMC00.C
+  810Ch     1 B  call_acct_poll_count              uint8_t                           MODULES\RAMC00.C
+  810Dh     2 B  call_aux_stage                    uint16_t                          MODULES\RAMC00.C
+  810Fh     2 B  ui_dial_flags                     uint16_t                          MODULES\RAMC00.C
+  8111h     1 B  call_dial_stage_flags             uint8_t                           MODULES\RAMC00.C
+  8112h     1 B  card_type_hit_flags               uint8_t                           MODULES\RAMC00.C
+  8113h     2 B  cfg_charge_flags_8113             uint16_t                          MODULES\RAMC00.C
+  8115h     2 B  cfg_charge_cell_8115              int16_t                           MODULES\RAMC00.C
+  8117h     2 B  cfg_charge_bias_8117              int16_t                           MODULES\RAMC00.C
+  8119h     1 B  call_last_key_8119                uint8_t                           MODULES\RAMC00.C
+  8120h     1 B  card_mult                         uint8_t                           MODULES\RAMC00.C
+  8125h     1 B  lrec_flag_8125                    uint8_t                           MODULES\RAMC00.C
+  8126h     1 B  lrec_count_8126                   uint8_t                           MODULES\RAMC00.C
+  8127h     1 B  lrec_count_8127                   uint8_t                           MODULES\RAMC00.C
+  8128h     1 B  card_scan_state                   uint8_t                           MODULES\RAMC00.C
+  8129h     1 B  card_read_retry                   uint8_t                           MODULES\RAMC00.C
+  812Ah     1 B  card_scan_bit                     uint8_t                           MODULES\RAMC00.C
+  812Bh     1 B  card_scan_byte                    uint8_t                           MODULES\RAMC00.C
+  812Ch     1 B  card_sess_flags                   uint8_t                           MODULES\RAMC00.C
+  812Dh     1 B  card_sess_state                   uint8_t                           MODULES\RAMC00.C
+  812Eh    15 B  card_val_tmp                      struct card_val_cell[5]           MODULES\RAMA01.ASM
+  813Ah     2 B    card_val_x                      uint16_t                          MODULES\RAMA01.ASM
+  813Dh    10 B  card_sec_bm                       union card_sec_bm_u               MODULES\RAMC01.C
+  8147h    13 B  lrec_stage                        uint8_t[13]                       MODULES\RAMC01.C
+  8154h    13 B  lrec_cur                          uint8_t[13]                       MODULES\RAMC01.C
+  8161h    13 B  lrec_ref                          uint8_t[13]                       MODULES\RAMC01.C
+  816Eh    13 B  lrec_read_buf                     uint8_t[13]                       MODULES\RAMC01.C
+  817Bh    13 B  lrec_prev                         uint8_t[13]                       MODULES\RAMC01.C
+  8188h  1032 B  des_key_cache                     uint8_t[8][0x81]                  MODULES\RAMC01.C
+  8594h     2 B  call_period_charge                uint16_t                          MODULES\RAMC01.C
+  8596h     2 B  call_credit_amount                int16_t                           MODULES\RAMC01.C
+  8598h     4 B  ui_prompt_elapsed_snapshot        union ui_prompt_elapsed_snapshot_uMODULES\RAMC01.C
+  859Dh     1 B  periph_escrow_retry_count         uint8_t                           MODULES\RAMC01.C
+  859Eh     1 B  stats_blk_scratch                 uint8_t[1]                        MODULES\RAMC01.C
+  859Fh    32 B  stats_counter_tab                 uint16_t[0x10]                    MODULES\RAMC01.C
+  85BFh     2 B  charge_delta                      int16_t                           MODULES\RAMC01.C
+  85C1h     2 B  stats_counter_total               uint16_t                          MODULES\RAMC01.C
+  85C3h     2 B  ui_prompt_mode_flags              uint16_t                          MODULES\RAMC01.C
+  85C5h     4 B  ui_prompt_elapsed                 union ui_prompt_elapsed_u         MODULES\RAMC01.C
+  85C9h     2 B  call_acct_countdown_secs          uint16_t                          MODULES\RAMC01.C
+  85CBh     2 B  call_msg_remaining_i16            int16_t                           MODULES\RAMC01.C
+  85CDh     2 B  call_msg_pending_w                uint16_t                          MODULES\RAMC01.C
+  85CFh     2 B  call_last_rate_amount             uint16_t                          MODULES\RAMC01.C
+  85D1h     2 B  call_charge_accum_b               int16_t                           MODULES\RAMC01.C
+  85D3h     2 B  call_charge_work                  int16_t                           MODULES\RAMC01.C
+  85D5h     2 B  call_credit_remaining             int16_t                           MODULES\RAMC01.C
+  85D7h     4 B  call_charge_accum_a               uint32_t                          MODULES\RAMC01.C
+  85DBh     4 B  call_charge_total                 uint32_t                          MODULES\RAMC01.C
+  85DFh     1 B  periph_mode_flag                  uint8_t                           MODULES\RAMC01.C
+  85E0h     1 B  periph_status_bits                uint8_t                           MODULES\RAMC01.C
+  85E1h     1 B  periph_fault_debounced_bits       uint8_t                           MODULES\RAMC01.C
+  85E2h     1 B  periph_fault_changed_bits         uint8_t                           MODULES\RAMC01.C
+  85E3h     8 B  periph_fault_debounce_cnt         uint8_t[8]                        MODULES\RAMC01.C
+  85EBh    48 B  coin_uart_soft_state              struct coin_uart_soft_state_s     MODULES\RAMC01.C
+  8642h     1 B  periph_escrow_step_count          uint8_t                           MODULES\RAMC01.C
+  8643h     1 B  periph_link_phase                 uint8_t                           MODULES\RAMC01.C
+  8644h     1 B  periph_cmd_substep                uint8_t                           MODULES\RAMC01.C
+  8645h     1 B  startup_state_flags               uint8_t                           MODULES\RAMC01.C
+  8646h     4 B  timer_now_adjust                  union l_902b_u                    MODULES\RAMC01.C
+  864Ah     2 B  pm_864a                           union pm_902f_u                   MODULES\RAMC01.C
+  864Ch     2 B  menu_cur_prev                     menu_ent *                        MODULES\RAMC01.C
+  864Eh     2 B  menu_cur                          menu_ent *                        MODULES\RAMC01.C
+  8650h     2 B  menu_node_p                       menu_node_ent *                   MODULES\RAMC01.C
+  8652h     1 B  craft_cardreader_check_flag       uint8_t                           MODULES\RAMC01.C
+  8653h     1 B  craft_test_phase                  uint8_t                           MODULES\RAMC01.C
+  8654h     1 B  craft_test_mode                   uint8_t                           MODULES\RAMC01.C
+  8655h    10 B  call_dial_number_buf              uint8_t[0xa]                      MODULES\RAMC01.C
+  865Fh     2 B  menu_node_fn                      uint8_t (*@)(int, int)            MODULES\RAMC01.C
+  8661h     2 B  menu_timeout_save                 uint16_t                          MODULES\RAMC01.C
+  8663h     2 B  craft_task11_flag_arg             uint16_t                          MODULES\RAMC01.C
+  8665h     2 B  craft_op_out_of_service_msg       uint16_t                          MODULES\RAMC01.C
+  8667h     4 B  access_digit_buf                  uint8_t[4]                        MODULES\RAMC01.C
+  866Bh     3 B  menu_pin_nibbles                  uint8_t[3]                        MODULES\RAMC01.C
+  866Eh     1 B  craft_display_index               uint8_t                           MODULES\RAMC01.C
+  866Fh     2 B  menu_list_key_entry               uint16_t                          MODULES\RAMC01.C
+  8671h     1 B  menu_prev_state                   uint8_t                           MODULES\RAMC01.C
+  8672h     2 B  craft_display_copy                uint16_t                          MODULES\RAMC01.C
+  8674h     2 B  craft_display_src                 uint16_t                          MODULES\RAMC01.C
+  8676h     1 B  craft_install_done_flag           uint8_t                           MODULES\RAMC01.C
+  8677h     2 B  craft_op_answer_flags             union craft_op_answer_flags_u     MODULES\RAMC01.C
+  8679h     2 B  term_aux_word_8679                uint16_t                          MODULES\RAMC01.C
+  867Bh     1 B  craft_vfd_brightness_level        uint8_t                           MODULES\RAMC01.C
+  867Ch     1 B  craft_op_step                     uint8_t                           MODULES\RAMC01.C
+  867Dh     1 B  craft_menu_state                  uint8_t                           MODULES\RAMC01.C
+  867Eh     1 B  config_sel_tbl_index              uint8_t                           MODULES\RAMC01.C
+  867Fh     1 B  ui_task_phase_counter             uint8_t                           MODULES\RAMC01.C
+  8680h     1 B  vfd_last_cmd                      uint8_t                           MODULES\RAMC01.C
+  8681h     1 B  msgq_cursor_col                   uint8_t                           MODULES\RAMC01.C
+  8682h     1 B  vfd_col_saved                     uint8_t                           MODULES\RAMC01.C
+  8683h     1 B  vfd_column                        uint8_t                           MODULES\RAMC01.C
+  8684h     1 B  rate_msg_cur_char                 uint8_t                           MODULES\RAMC01.C
+  8685h     2 B  rate_msg_line_start_ptr           uint8_t *                         MODULES\RAMC01.C
+  8687h     2 B  rate_msg_read_ptr                 uint8_t *                         MODULES\RAMC01.C
+  8689h     1 B  rate_msg_display_state            uint8_t                           MODULES\RAMC01.C
+  868Ah     1 B  rate_msg_active_flag              uint8_t                           MODULES\RAMC01.C
+  868Bh     1 B  rate_msg_char_count               uint8_t                           MODULES\RAMC01.C
+  868Ch     1 B  rate_msg_entry_index              uint8_t                           MODULES\RAMC01.C
+  868Dh     1 B  ui_slot_status_flags              uint8_t                           MODULES\RAMC01.C
+  868Eh     4 B  ui_slot_a                         struct tpl                        MODULES\RAMA02.ASM
+  868Eh     1 B    ui_slot_ctl_state_a             union ui_slot_ctl_state_a_view    MODULES\RAMA02.ASM
+  869Ah     4 B  ui_slot_b                         struct tpl                        MODULES\RAMA03.ASM
+  869Ah     1 B    slot_b_p24_b                    union slot_b_p24_b_view           MODULES\RAMA03.ASM
+  86A6h    30 B  msgq_buf                          uint8_t[0x1e]                     MODULES\RAMC03.C
+  86C4h     2 B  dial_digits_merge_out_ptr         uint8_t *                         MODULES\RAMC03.C
+  86C6h     1 B  dial_digits_merge_flags           uint8_t                           MODULES\RAMC03.C
+  86C7h     1 B  dial_digits_merge_tab_index       uint8_t                           MODULES\RAMC03.C
+  86C8h     2 B  ram_86c8                          struct mnode *                    MODULES\RAMC03.C
+  86CAh     1 B  call_hook_return_flag_86ca        uint8_t                           MODULES\RAMC03.C
+  86CBh     1 B  ui_cursor_offset                  uint8_t                           MODULES\RAMC03.C
+  86CCh     1 B  ui_screen_prev                    uint8_t                           MODULES\RAMC03.C
+  86CDh     2 B  ui_task_flag_arg                  uint16_t                          MODULES\RAMC03.C
+  86CFh     1 B  ui_call_fail_state                uint8_t                           MODULES\RAMC03.C
+  86D0h     1 B  cardslot_waitcard_timer           uint8_t                           MODULES\RAMC03.C
+  86D1h     1 B  ui_input_mode                     uint8_t                           MODULES\RAMC03.C
+  86D2h     1 B  ui_screen_id                      uint8_t                           MODULES\RAMC03.C
+  86D3h     1 B  ui_key_result_code                uint8_t                           MODULES\RAMC03.C
+  86D4h     1 B  ui_idle_prompt_tries              uint8_t                           MODULES\RAMC03.C
+  86D5h     1 B  ui_input_sub_a                    uint8_t                           MODULES\RAMC03.C
+  86D6h     1 B  ui_input_count                    uint8_t                           MODULES\RAMC03.C
+  86D7h     1 B  call_tone_pending_flag            uint8_t                           MODULES\RAMC03.C
+  86D8h     1 B  call_tone_step                    uint8_t                           MODULES\RAMC03.C
+  86D9h     1 B  call_tone_state                   uint8_t                           MODULES\RAMC03.C
+  86DBh     1 B  call_tone_state_b                 uint8_t                           MODULES\RAMC03.C
+  86DEh     2 B  line_timeout_tick_ref             uint16_t                          MODULES\RAMC03.C
+  86E0h     1 B  line_relay_seq_state_86e0         uint8_t                           MODULES\RAMC03.C
+  86E1h     1 B  line_relay_seq_state_86e1         uint8_t                           MODULES\RAMC03.C
+  86E2h     1 B  line_relay_seq_state_86e2         uint8_t                           MODULES\RAMC03.C
+  86E3h     1 B  sess_reply_task                   uint8_t                           MODULES\RAMC03.C
+  86E4h     1 B  line_slot_arm_tick                uint8_t                           MODULES\RAMC03.C
+  86E5h     2 B  msg_table_base_ptr                uint16_t                          MODULES\RAMC03.C
+  86E7h     2 B  msg_table_default_entry           int16_t                           MODULES\RAMC03.C
+  86E9h     1 B  ui_state2_step_counter            uint8_t                           MODULES\RAMC03.C
+  86EAh     1 B  ui_slot_word_cur                  uint8_t                           MODULES\RAMC03.C
+  86EBh     1 B  ui_slot_table_sel                 uint8_t                           MODULES\RAMC03.C
+  86ECh     1 B  ui_slot_word_pend                 uint8_t                           MODULES\RAMC03.C
+  86EDh     1 B  ui_msg_id                         uint8_t                           MODULES\RAMC03.C
+  86EEh     1 B  periph_ui_task14_busy             uint8_t                           MODULES\RAMC03.C
+  86EFh     1 B  ui_msg_flags                      uint8_t                           MODULES\RAMC03.C
+  86F0h     1 B  ui_msg_state                      uint8_t                           MODULES\RAMC03.C
+  86F1h     2 B  msg_table_expand_ptr              int32_t *                         MODULES\RAMC03.C
+  86F3h     2 B  msg_table_out_ptr                 union msg_table_out_ptr_u         MODULES\RAMC03.C
+  86F5h     1 B  speech_port40_latch_lo            uint8_t                           MODULES\RAMC03.C
+  86F6h     1 B  speech_port40_latch_b             uint8_t                           MODULES\RAMC03.C
+  8715h     1 B  keypad_tone_ticks                 uint8_t                           MODULES\RAMC03.C
+  8716h     1 B  keypad_tone_key                   uint8_t                           MODULES\RAMC03.C
+  8717h     2 B  keypad_tone_ptr                   uint8_t *                         MODULES\RAMC03.C
+  8719h     9 B  keypad_tone_buf                   uint8_t[9]                        MODULES\RAMC03.C
+  8722h     1 B  keypad_tone_started               uint8_t                           MODULES\RAMC03.C
+  8723h     1 B  keypad_tone_active                uint8_t                           MODULES\RAMC03.C
+  8724h     2 B  aux_dev_capture_threshold_b       uint16_t                          MODULES\RAMC03.C
+  8726h     2 B  aux_dev_number_len_b              uint16_t                          MODULES\RAMC03.C
+  8728h     2 B  aux_dev_number_len_c              uint16_t                          MODULES\RAMC03.C
+  872Ah     1 B  aux_dev_capture_phase             uint8_t                           MODULES\RAMC03.C
+  872Bh     2 B  aux_dev_dtmf_wr_ptr_b             uint8_t *                         MODULES\RAMC03.C
+  872Dh    22 B  aux_dev_dtmf_buf_b                uint8_t[0x16]                     MODULES\RAMC03.C
+  8743h     2 B  aux_dev_8743                      union aux_dev_91a0_u              MODULES\RAMC03.C
+  8745h    22 B  aux_dev_dtmf_buf_c                uint8_t[0x16]                     MODULES\RAMC03.C
+  875Bh     2 B  aux_dev_dtmf_wr_ptr_c             uint8_t *                         MODULES\RAMC03.C
+  875Dh     1 B  aux_dev_dtmf_buf_d                uint8_t[1]                        MODULES\RAMC03.C
+  877Bh     1 B  aux_dev_digit_count               uint8_t                           MODULES\RAMC03.C
+  877Ch     2 B  aux_dev_capture_tick_count        uint16_t                          MODULES\RAMC03.C
+  877Eh     1 B  aux_dev_capture_armed_flag        uint8_t                           MODULES\RAMC03.C
+  877Fh     1 B  aux_dev_capture_active_flag       uint8_t                           MODULES\RAMC03.C
+  8780h     1 B  line_seize_flags                  uint8_t                           MODULES\RAMC03.C
+  8781h     1 B  line_hook_flag_b                  uint8_t                           MODULES\RAMC03.C
+  8782h     1 B  line_hook_flag_a                  uint8_t                           MODULES\RAMC03.C
+  8783h     1 B  line_poll_p41_2c_latch            uint8_t                           MODULES\RAMC03.C
+  8784h     1 B  call_dial_restart_flag            uint8_t                           MODULES\RAMC03.C
+  8785h     1 B  line_poll_bit7_tick_cnt           uint8_t                           MODULES\RAMC03.C
+  8786h     1 B  dtmf_event_line_poll_cnt          uint8_t                           MODULES\RAMC03.C
+  8787h     1 B  dtmf_event_flags                  uint8_t                           MODULES\RAMC03.C
+  8788h     1 B  dtmf_event_code                   uint8_t                           MODULES\RAMC03.C
+  8789h     1 B  dtmf_event_line_state             uint8_t                           MODULES\RAMC03.C
+  878Ah     1 B  dtmf_sess_active_flag             uint8_t                           MODULES\RAMC03.C
+  878Bh     1 B  sess_result                       uint8_t                           MODULES\RAMC03.C
+  878Ch     1 B  sess_state                        uint8_t                           MODULES\RAMC03.C
+  878Dh     1 B  line_event_flag                   uint8_t                           MODULES\RAMC03.C
+  878Eh     1 B  line_event_suppress_flag          uint8_t                           MODULES\RAMC03.C
+  878Fh     2 B  line_event_tick_a                 uint16_t                          MODULES\RAMC03.C
+  8791h     2 B  line_event_tick_b                 uint16_t                          MODULES\RAMC03.C
+  8793h     2 B  line_call_step_tick               uint16_t                          MODULES\RAMC03.C
+  8795h     1 B  line_call_retry_count             uint8_t                           MODULES\RAMC03.C
+  8796h    21 B  dial_session_string_buf           uint8_t[0x15]                     MODULES\RAMC03.C
+  87ABh     1 B  line_call_state                   uint8_t                           MODULES\RAMC03.C
+  87ACh     1 B  modem_signal_sample               uint8_t                           MODULES\RAMC03.C
+  87ADh     1 B  slot_armed_mask                   uint8_t                           MODULES\RAMC03.C
+  87AEh     1 B  slot_any_armed_flag               uint8_t                           MODULES\RAMC03.C
+  87AFh    32 B  slot_tab                          struct slot_ent[4]                MODULES\RAMC03.C
+  87CFh     1 B  line_retry_count                  uint8_t                           MODULES\RAMC03.C
+  87D0h     1 B  craft_op_msg_index                uint8_t                           MODULES\RAMC03.C
+  87D1h     2 B  ncc_call_req_cur                  union ncc_call_req_cur_u          MODULES\RAMC03.C
+  87D3h     2 B  ncc_call_req_pend                 uint16_t                          MODULES\RAMC03.C
+  87D5h     1 B  dla_handoff_retry_limit           uint8_t                           MODULES\RAMC03.C
+  87D6h     1 B  dla_handoff_idle_flag             uint8_t                           MODULES\RAMC03.C
+  87D7h     1 B  dla_handoff_pending_flag          uint8_t                           MODULES\RAMC03.C
+  87D8h     1 B  stream_guard                      uint8_t                           MODULES\RAMC03.C
+  87D9h     1 B  ncc_call_reason_code              uint8_t                           MODULES\RAMC03.C
+  87DAh     1 B  periph_rx_frame_cnt               uint8_t                           MODULES\RAMC03.C
+  87DBh     1 B  periph_cmd_read_byte              uint8_t                           MODULES\RAMC03.C
+  87DCh     1 B  periph_cmd_type                   uint8_t                           MODULES\RAMC03.C
+  87DDh     1 B  periph_cmd_retry_count            uint8_t                           MODULES\RAMC03.C
+  87DEh     1 B  periph_cmd_timeout_count          uint8_t                           MODULES\RAMC03.C
+  87DFh     1 B  periph_cmd_flag_87df              uint8_t                           MODULES\RAMC03.C
+  87E0h     1 B  periph_main_event_flags           uint8_t                           MODULES\RAMC03.C
+  87E1h     1 B  periph_sm_retry_cnt               uint8_t                           MODULES\RAMC03.C
+  87E2h     1 B  periph_sm_state                   uint8_t                           MODULES\RAMC03.C
+  87E3h     1 B  periph_main_phase                 uint8_t                           MODULES\RAMC03.C
+  87E4h     2 B  pm_87e4                           union pm_9297_u                   MODULES\RAMC03.C
+  87E6h     2 B  periph_main_value_u16             uint16_t                          MODULES\RAMC03.C
+  87E8h     1 B  call_state_mode_flags             uint8_t                           MODULES\RAMC03.C
+  87EAh     1 B  periph_main_cmd_flags             uint8_t                           MODULES\RAMC03.C
+  87EBh     3 B  call_input_ringbuf                uint8_t[3]                        MODULES\RAMC03.C
+  87EEh     1 B  periph_txq_count                  uint8_t                           MODULES\RAMC03.C
+  880Fh     1 B  ram_u8_880f                       uint8_t                           MODULES\RAMC03.C
+  8810h     1 B  ram_u8_8810                       uint8_t                           MODULES\RAMC03.C
+  8811h     1 B  periph_txq_used_count             uint8_t                           MODULES\RAMC03.C
+  8812h     1 B  periph_txq_capacity               uint8_t                           MODULES\RAMC03.C
+  88B3h     1 B  ram_u8_88b3                       uint8_t                           MODULES\RAMC03.C
+  88B5h     1 B  periph_txq_empty_flag             uint8_t                           MODULES\RAMC03.C
+  88B6h     1 B  call_input_pending_cnt            uint8_t                           MODULES\RAMC03.C
+  88B9h     1 B  ram_u8_88b9                       uint8_t                           MODULES\RAMC03.C
+  88BAh     1 B  ram_u8_88ba                       uint8_t                           MODULES\RAMC03.C
+  88BCh     1 B  ram_u8_88bc                       uint8_t                           MODULES\RAMC03.C
+  88BDh     1 B  ram_u8_88bd                       uint8_t                           MODULES\RAMC03.C
+  88BEh    52 B  dial_class_entry_buf              uint8_t[0x34]                     MODULES\RAMC03.C
+  88F3h     1 B  line_flags_88f3                   uint8_t                           MODULES\RAMC03.C
+  88F4h    23 B  aux_dev_number_copy               uint8_t[0x17]                     MODULES\RAMC03.C
+  8914h    52 B  dial_class_entry_copy             uint8_t[0x34]                     MODULES\RAMC03.C
+  8948h     1 B  call_dial_record_type_flag        uint8_t                           MODULES\RAMC03.C
+  8949h     1 B  call_dial_rec_pre_byte            uint8_t                           MODULES\RAMC03.C
+  894Ah     1 B  call_dial_rec_byte                uint8_t                           MODULES\RAMC03.C
+  894Bh     1 B  dial_class_enable_flag            uint8_t                           MODULES\RAMC03.C
+  894Ch     1 B  call_route_index_sel              uint8_t                           MODULES\RAMC03.C
+  894Dh     2 B  carrier_code_nibbles              union carrier_code_nibbles_u      MODULES\RAMC03.C
+  894Fh     1 B  dial_class_variant                uint8_t                           MODULES\RAMC03.C
+  8950h     1 B  card_type_idx                     uint8_t                           MODULES\RAMC03.C
+  8951h     1 B  call_mode_arg_8951                uint8_t                           MODULES\RAMC03.C
+  8952h     1 B  dial_class_flags_8952             uint8_t                           MODULES\RAMC03.C
+  8953h     1 B  call_mode_sel_src                 uint8_t                           MODULES\RAMC03.C
+  8954h     1 B  call_mode_sel_code                uint8_t                           MODULES\RAMC03.C
+  8955h     2 B  ram_u16_8955                      uint16_t                          MODULES\RAMC03.C
+  8957h     1 B  call_state_m_9431_clear           uint8_t                           MODULES\RAMC03.C
+  8958h     1 B  call_state_wake_req               uint8_t                           MODULES\RAMC03.C
+  8959h     4 B  pin_buf                           uint8_t[4]                        MODULES\RAMC03.C
+  895Dh     1 B  call_hold_pending_flag            uint8_t                           MODULES\RAMC03.C
+  895Eh     1 B  call_pin_digits_remaining         uint8_t                           MODULES\RAMC03.C
+  895Fh     1 B  call_state_next_code              uint8_t                           MODULES\RAMC03.C
+  8960h     1 B  call_digits_fed_count             uint8_t                           MODULES\RAMC03.C
+  8961h     8 B  call_class_a                      struct match_result               MODULES\RAMA04.ASM
+  8963h     1 B    call_class_a_type               uint8_t                           MODULES\RAMA04.ASM
+  8967h     8 B    call_route_hdr                  struct call_route_hdr_s           MODULES\RAMA04.ASM
+  896Dh     1 B    dial_match_flags                uint8_t                           MODULES\RAMA04.ASM
+  896Eh     1 B    dial_match_pos                  uint8_t                           MODULES\RAMA04.ASM
+  896Fh     2 B  line_rec_cur_ptr                  union line_rec_cur_ptr_view       MODULES\RAMC04.C
+  8971h     1 B  route_list_count                  uint8_t                           MODULES\RAMC04.C
+  8972h    16 B  route_list                        union route_list_u                MODULES\RAMC04.C
+  8982h     1 B  dial_match_entry_idx              uint8_t                           MODULES\RAMC04.C
+  8983h     1 B  call_kind                         uint8_t                           MODULES\RAMC04.C
+  8984h     1 B  call_flags_a                      uint8_t                           MODULES\RAMC04.C
+  8985h     1 B  call_mode_flags_8985              uint8_t                           MODULES\RAMC04.C
+  8986h     1 B  call_mode_8986                    uint8_t                           MODULES\RAMC04.C
+  8987h     1 B  call_flags_8987                   uint8_t                           MODULES\RAMC04.C
+  8988h     1 B  call_msg_flags                    uint8_t                           MODULES\RAMC04.C
+  8989h     2 B  tariff_cmd_index                  int16_t                           MODULES\RAMC04.C
+  898Bh     2 B  tariff_cmd_npa                    int16_t                           MODULES\RAMC04.C
+  898Dh     1 B  ui_call_screen_state              uint8_t                           MODULES\RAMC04.C
+  898Eh     1 B  ui_call_screen_tab_index          uint8_t                           MODULES\RAMC04.C
+  898Fh     1 B  call_phase_valid_flags            uint8_t                           MODULES\RAMC04.C
+  8990h     1 B  cnt_8990                          uint8_t                           MODULES\RAMC04.C
+  8991h     1 B  call_open_count_a                 uint8_t                           MODULES\RAMC04.C
+  8992h     1 B  call_mode_busy_flag               uint8_t                           MODULES\RAMC04.C
+  8993h     1 B  dial_valid_flag_8993              uint8_t                           MODULES\RAMC04.C
+  8994h     2 B  pin_copy_src                      uint8_t *                         MODULES\RAMC04.C
+  8996h     2 B  pin_copy_dst                      uint8_t *                         MODULES\RAMC04.C
+  8998h     1 B  ram_8998                          uint8_t                           MODULES\RAMC04.C
+  8999h     1 B  dial_entry_sel_idx                uint8_t                           MODULES\RAMC04.C
+  899Ah     1 B  call_dial_buf_saved_flag          uint8_t                           MODULES\RAMC04.C
+  899Bh     3 B  route_triple_a                    uint8_t[3]                        MODULES\RAMC04.C
+  89A3h    52 B  route_scratch_a                   union route_scratch_a_u           MODULES\RAMC04.C
+  89D7h    52 B  dial_digit_buf                    uint8_t[0x34]                     MODULES\RAMC04.C
+  8A0Bh     2 B  dial_digit_cursor                 uint8_t *                         MODULES\RAMC04.C
+  8A0Dh     1 B  coin_class_idx                    uint8_t                           MODULES\RAMC04.C
+  8A0Eh     1 B  call_dial_digit_flag              uint8_t                           MODULES\RAMC04.C
+  8A0Fh     1 B  call_coin_route_pending           uint8_t                           MODULES\RAMC04.C
+  8A10h     1 B  call_digit_appended_flag          uint8_t                           MODULES\RAMC04.C
+  8A11h     2 B  dial_digit_save_head_ptr          uint16_t                          MODULES\RAMC04.C
+  8A13h    52 B  dial_digit_save_buf               uint8_t[0x34]                     MODULES\RAMC04.C
+  8A47h     1 B  call_state                        uint8_t                           MODULES\RAMC04.C
+  8A48h     1 B  call_line_rec_in_use              uint8_t                           MODULES\RAMC04.C
+  8A49h     1 B  call_line_rec_flag_8a49           uint8_t                           MODULES\RAMC04.C
+  8A4Ah     1 B  call_flags_8a4a                   uint8_t                           MODULES\RAMC04.C
+  8A4Bh     4 B  swipe_dma_phys_addr_acc           union swipe_dma_phys_addr_acc_u   MODULES\RAMC04.C
+  8A4Fh     2 B  card_bin_8a4f                     union card_bin_9590_u             MODULES\RAMC04.C
+  8A51h     2 B  swipe_expiry_word                 union swipe_expiry_u              MODULES\RAMC04.C
+  8A53h     4 B  card_trailing_digits_4            uint8_t[4]                        MODULES\RAMC04.C
+  8A57h     1 B  ram_u8_8a57                       uint8_t                           MODULES\RAMC04.C
+  8A58h     1 B  card_slot_aux_byte                uint8_t                           MODULES\RAMC04.C
+  8A59h    24 B  call_card_digits_out              uint8_t[0x18]                     MODULES\RAMC04.C
+  8A71h    20 B  card_swipe_field_buf              uint8_t[0x14]                     MODULES\RAMC04.C
+  8A85h    10 B  card_type_probe                   uint8_t[10]                       MODULES\RAMC04.C
+  8A8Fh    10 B  card_digits                       uint8_t[0xa]                      MODULES\RAMC04.C
+  8A99h     1 B  line_sub                          uint8_t                           MODULES\RAMC04.C
+  8A9Ah     2 B  swipe_track2_pack_word            uint16_t                          MODULES\RAMC04.C
+  8A9Ch     1 B  dial_pack_flags_8a9c              uint8_t                           MODULES\RAMC04.C
+  8A9Dh     2 B  rx_9597_state                     union rx_9597_state_u             MODULES\RAMC04.C
+  8AA0h     1 B  swipe_rx_enable                   uint8_t                           MODULES\RAMC04.C
+  8AA1h     1 B  dial_pack_state_8aa1              uint8_t                           MODULES\RAMC04.C
+  8AA2h     1 B  swipe_rx_status_code              uint8_t                           MODULES\RAMC04.C
+  8AA3h     1 B  call_flags_8aa3                   uint8_t                           MODULES\RAMC04.C
+  8AA4h    11 B  card_digit_field_11               uint8_t[11]                       MODULES\RAMC04.C
+  8AAFh    40 B  swipe_char_buf                    uint8_t[0x28]                     MODULES\RAMC04.C
+  8AD7h   255 B  swipe_sample_buf                  uint8_t[0xff]                     MODULES\RAMC04.C
+  8BD6h     2 B  swipe_char_wr_ptr                 uint8_t *                         MODULES\RAMC04.C
+  8BD8h     2 B  swipe_sample_rd_ptr               uint8_t *                         MODULES\RAMC04.C
+  8BDAh     1 B  swipe_same_count_agree            uint8_t                           MODULES\RAMC04.C
+  8BDBh     1 B  swipe_char_buf_fresh_flag         uint8_t                           MODULES\RAMC04.C
+  8BDCh     1 B  swipe_rx_event_class              uint8_t                           MODULES\RAMC04.C
+  8BDDh     1 B  swipe_dma_prev_count              uint8_t                           MODULES\RAMC04.C
+  8BDEh     1 B  swipe_rx_dir_mode                 uint8_t                           MODULES\RAMC04.C
+  8BDFh     1 B  swipe_validate_flag_a             uint8_t                           MODULES\RAMC04.C
+  8BE0h     1 B  swipe_es_retry_count              uint8_t                           MODULES\RAMC04.C
+  8BE1h     1 B  swipe_rx_es_idx                   uint8_t                           MODULES\RAMC04.C
+  8BE2h     1 B  swipe_rx_fs_idx                   uint8_t                           MODULES\RAMC04.C
+  8BE3h     1 B  swipe_rx_validate_flags           uint8_t                           MODULES\RAMC04.C
+  8BE4h     1 B  swipe_event_count                 uint8_t                           MODULES\RAMC04.C
+  8BE5h     1 B  swipe_rx_err_bits                 uint8_t                           MODULES\RAMC04.C
+  8BE6h     1 B  card_cmd_enable_flag              uint8_t                           MODULES\RAMC04.C
+  8BE7h     1 B  swipe_sensor_p40b1                uint8_t                           MODULES\RAMC04.C
+  8BE8h     1 B  swipe_sensor_any                  uint8_t                           MODULES\RAMC04.C
+  8BE9h     1 B  ram_8be9                          uint8_t                           MODULES\RAMC04.C
+  8BEAh     1 B  swipe_rx_enable_alt               uint8_t                           MODULES\RAMC04.C
+  8BECh     2 B  line_current_loss_cnt             union line_current_loss_cnt_u     MODULES\RAMC04.C
+  8BEEh     1 B  line_current_loss_tick_count      uint8_t                           MODULES\RAMC04.C
+  8BEFh     2 B  sram_magic_marker_b               uint16_t                          MODULES\RAMC04.C
+  8BF1h     1 B  svc_fault_clear_due               uint8_t                           MODULES\RAMC04.C
+  8BF2h     1 B  service_msg_code                  uint8_t                           MODULES\RAMC04.C
+  8BF3h     1 B  service_msg_prev_code             uint8_t                           MODULES\RAMC04.C
+  8BF4h     1 B  service_limited_flag              uint8_t                           MODULES\RAMC04.C
+  8BF5h     1 B  terminal_status_phase             uint8_t                           MODULES\RAMC04.C
+  8BF6h     1 B  boot_stage_flags                  uint8_t                           MODULES\RAMC04.C
+  8BF7h     1 B  ncc_busy_flag_8bf7                uint8_t                           MODULES\RAMC04.C
+  8BF8h     2 B  cfg_wb_off                        uint16_t                          MODULES\RAMC04.C
+  8BFAh     1 B  cfg_wb_count                      uint8_t                           MODULES\RAMC04.C
+  8BFBh     6 B  cfg_ee_base                       uint8_t[6]                        MODULES\RAMA05.ASM
+  8BFDh     1 B    install_mode_cur                uint8_t                           MODULES\RAMA05.ASM
+  8BFEh     1 B    install_flags_cur               uint8_t                           MODULES\RAMA05.ASM
+  8C00h     1 B    cfg_tel_block                   uint8_t                           MODULES\RAMA05.ASM
+  8C01h   156 B  config_image                      struct config_rec                 MODULES\RAMA06.ASM
+  8C11h     1 B    cfg_ncc_speed                   uint8_t                           MODULES\RAMA06.ASM
+  8C12h     5 B    cfg_msg_record                  uint8_t[5]                        MODULES\RAMA06.ASM
+  8C19h     2 B    call_mode_word_8c19             uint16_t                          MODULES\RAMA06.ASM
+  8C1Bh     8 B    cfg_dial_prefix                 uint8_t[8]                        MODULES\RAMA06.ASM
+  8C23h     1 B    cfg_dial_flags                  uint8_t                           MODULES\RAMA06.ASM
+  8C27h     2 B    cfg_wb_pending                  uint16_t                          MODULES\RAMA06.ASM
+  8C29h     1 B    rate_elt_index_ovr              uint8_t                           MODULES\RAMA06.ASM
+  8C2Ah     1 B    rate_elt_index_last             uint8_t                           MODULES\RAMA06.ASM
+  8C2Bh     4 B    cdr_close_epoch_ref             uint32_t                          MODULES\RAMA06.ASM
+  8C2Fh     1 B    call_timing_block               uint8_t[1]                        MODULES\RAMA06.ASM
+  8C32h     2 B    call_charge_limit_8c32          uint16_t                          MODULES\RAMA06.ASM
+  8C3Dh    12 B    tariff_ctx                      struct tar_ctx                    MODULES\RAMA06.ASM
+  8C40h     2 B    call_tariff_unit_rate           uint16_t                          MODULES\RAMA06.ASM
+  8C49h     2 B    rate_midcall_word_8c49          uint16_t                          MODULES\RAMA06.ASM
+  8C4Bh     1 B    tariff_mode                     uint8_t                           MODULES\RAMA06.ASM
+  8C4Ch     2 B    rate_midcall_word_8c4c          uint16_t                          MODULES\RAMA06.ASM
+  8C4Eh     2 B    call_tariff_rate_amount         uint16_t                          MODULES\RAMA06.ASM
+  8C50h     2 B    rate_midcall_word_8c50          uint16_t                          MODULES\RAMA06.ASM
+  8C52h     1 B    call_tariff_prime_flag          uint8_t                           MODULES\RAMA06.ASM
+  8C53h     2 B    call_msg_offset_unaligned       uint16_t                          MODULES\RAMA06.ASM
+  8C55h     2 B    msg_w_8c55                      uint16_t                          MODULES\RAMA06.ASM
+  8C57h     2 B    rate_midcall_word_8c57          uint16_t                          MODULES\RAMA06.ASM
+  8C59h     1 B    tariff_load_state               uint8_t                           MODULES\RAMA06.ASM
+  8C5Ah     2 B    rate_elt_cur_ptr                rate_elt_t *                      MODULES\RAMA06.ASM
+  8C5Ch     7 B    stats_block_tail_7b             uint8_t[7]                        MODULES\RAMA06.ASM
+  8C63h     2 B    stats_blk_ptr                   union stats_blk_ptr_view          MODULES\RAMA06.ASM
+  8C65h     2 B    stats_backup_commit_seq         uint16_t                          MODULES\RAMA06.ASM
+  8C67h     1 B    stats_block_dirty_flags         uint8_t                           MODULES\RAMA06.ASM
+  8C68h     8 B    craft_status_bytes              union craft_status_bytes_u        MODULES\RAMA06.ASM
+  8C6Ch     1 B    craft_status_flags_8c6c         uint8_t                           MODULES\RAMA06.ASM
+  8C70h     1 B    timer_hw_input_sense_level      uint8_t                           MODULES\RAMA06.ASM
+  8C71h     1 B    hw_input3_sense_level           uint8_t                           MODULES\RAMA06.ASM
+  8C72h     1 B    call_charge_commit_state        uint8_t                           MODULES\RAMA06.ASM
+  8C73h     1 B    stats_commit_state              uint8_t                           MODULES\RAMA06.ASM
+  8C74h     1 B    ncc_retry_index                 uint8_t                           MODULES\RAMA06.ASM
+  8C75h     2 B    cdr_seq_counter                 uint16_t                          MODULES\RAMA06.ASM
+  8C77h     2 B    term_fault_word_a               union term_fault_word_a_u         MODULES\RAMA06.ASM
+  8C79h     2 B    term_fault_word_b               union term_fault_word_b_u         MODULES\RAMA06.ASM
+  8C7Bh     2 B    ui_cardslot_flags               union ui_cardslot_flags_u         MODULES\RAMA06.ASM
+  8C7Dh     1 B    terminal_status_shadow          uint8_t                           MODULES\RAMA06.ASM
+  8C7Eh     1 B    svc_terminal_status             uint8_t                           MODULES\RAMA06.ASM
+  8C7Fh     2 B    ncc_dla_state_flags             union ncc_dla_state_flags_u       MODULES\RAMA06.ASM
+  8C80h     1 B    call_flags_8c80                 uint8_t                           MODULES\RAMA06.ASM
+  8C81h     1 B    call_phase                      uint8_t                           MODULES\RAMA06.ASM
+  8C82h     1 B    ui_mode_phase_request           uint8_t                           MODULES\RAMA06.ASM
+  8C83h     1 B    call_mode_flags_8c83            uint8_t                           MODULES\RAMA06.ASM
+  8C84h     1 B    ncc_provision_flags             uint8_t                           MODULES\RAMA06.ASM
+  8C85h     4 B    prov_checksum_shadow            union ram_9872_u                  MODULES\RAMA06.ASM
+  8C89h     1 B    call_input_flag_8c89            uint8_t                           MODULES\RAMA06.ASM
+  8C8Ah     1 B    call_input_mode                 uint8_t                           MODULES\RAMA06.ASM
+  8C8Bh    11 B    call_card_digits_snapshot       uint8_t[0xb]                      MODULES\RAMA06.ASM
+  8C96h     2 B    cdr_record_snapshot             uint8_t[2]                        MODULES\RAMA06.ASM
+  8C98h    11 B    call_dial_digits_snapshot       uint8_t[0xb]                      MODULES\RAMA06.ASM
+  8CA3h    20 B  call_card_digits_backup           uint8_t[0x14]                     MODULES\RAMC05.C
+  8CB7h    25 B  call_snapshot_aux_buf             uint8_t[0x19]                     MODULES\RAMC05.C
+  8CD0h     1 B  cdr_flags_8cd0                    uint8_t                           MODULES\RAMC05.C
+  8CD1h     1 B  cdr_pending_flag_8cd1             uint8_t                           MODULES\RAMC05.C
+  8CD2h   360 B  ncc_slot_table                    uint8_t[360]                      MODULES\RAMC05.C
+  8E3Ah    24 B  cdr_list_ring                     union cdr_list_ring_view          MODULES\RAMC05.C
+  8E52h    24 B  ring_rec_pending_class38          uint8_t[0x18]                     MODULES\RAMC05.C
+  8E6Ah    24 B  ring_rec_pending_class25          uint8_t[0x18]                     MODULES\RAMC05.C
+  8E82h    24 B  ncc_alarm_queue                   union ncc_alarm_queue_view        MODULES\RAMC05.C
+  8E9Ah    24 B  ncc_maint_queue                   union ncc_maint_queue_view        MODULES\RAMC05.C
+  8EB2h    24 B  ring_rec_index_image              uint8_t[0x18]                     MODULES\RAMC05.C
+  8ECAh    24 B  table_ack_ring                    union table_ack_ring_view         MODULES\RAMC05.C
+  8EE2h   969 B  ring_big_buf                      uint8_t[0x3c9]                    MODULES\RAMC05.C
+  A4F0h   408 B  tariff_cmd_table_buf              uint8_t[0x198]                    MODULES\RAMC05.C
+  A688h     1 B  call_input_mode_src               uint8_t                           MODULES\RAMC05.C
+  A6A5h     1 B  msg_record_bytes_a6a5             uint8_t[1]                        MODULES\RAMC05.C
+  A6AEh     3 B  rate_triple_0                     union rate_triple_0_u             MODULES\RAMA07.ASM
+  A6B0h     1 B    rate_triple_0_cfg_a6b0          uint8_t                           MODULES\RAMA07.ASM
+  A6B1h   672 B  call_class_rows                   uint8_t[21][0x20]                 MODULES\RAMC06.C
+  A953h   822 B  tariff_cmd_tbl                    uint8_t[1][0x336]                 MODULES\RAMA08.ASM
+  A969h   198 B    tariff_day_tbl                  uint8_t[198]                      MODULES\RAMA08.ASM
+  AA2Fh     1 B    tariff_cfg_flags                uint8_t                           MODULES\RAMA08.ASM
+  AA30h     1 B    tariff_cfg_stride               uint8_t                           MODULES\RAMA08.ASM
+  AA31h   200 B    tariff_holiday_tbl              uint8_t[100][2]                   MODULES\RAMA08.ASM
+  BFD1h    32 B  charge_increment_table            int16_t[0x10]                     MODULES\RAMC07.C
+  BFF1h    32 B  stats_count_increment_table       uint16_t[0x10]                    MODULES\RAMC07.C
+  C011h    16 B  coin_unit_flags_tab               uint8_t[0x10]                     MODULES\RAMC07.C
+  C021h     2 B  provision_percent_c021            uint16_t                          MODULES\RAMC07.C
+  C023h     2 B  stats_counter_limit               uint16_t                          MODULES\RAMC07.C
+  C025h     2 B  stats_blk_count_limit             uint16_t                          MODULES\RAMC07.C
+  C027h     4 B  stats_blk_total_limit             int32_t                           MODULES\RAMC07.C
+  C02Dh     2 B  call_rate_threshold               uint16_t                          MODULES\RAMC07.C
+  C043h     1 B  call_rec_nv_byte_c043             uint8_t                           MODULES\RAMC07.C
+  C064h   423 B  rate_elt_table                    rate_elt_t[47]                    MODULES\RAMC07.C
+  C20Eh     2 B  cfg_charge_allowance              uint16_t                          MODULES\RAMC07.C
+  C3FEh   723 B  route_entry_pool                  union route_entry_pool_u          MODULES\RAMA09.ASM
+  C4E8h     1 B    call_dial_match_flags           uint8_t                           MODULES\RAMA09.ASM
+  C4E9h     1 B    dial_send_key_code              uint8_t                           MODULES\RAMA09.ASM
+  C4EAh     1 B    call_state_fill_byte            uint8_t                           MODULES\RAMA09.ASM
+  C4EBh     2 B    dialstr_task_timeout            uint16_t                          MODULES\RAMA09.ASM
+  C4EDh     2 B    dial_length_limit_c4ed          uint16_t                          MODULES\RAMA09.ASM
+  C4EFh     6 B    call_mode_value_tbl             uint8_t[6]                        MODULES\RAMA09.ASM
+  C4F5h     1 B    call_commit_flag                uint8_t                           MODULES\RAMA09.ASM
+  C4F6h     1 B    call_cfg_flag_c4f6              uint8_t                           MODULES\RAMA09.ASM
+  C4F7h     1 B    call_mode_flag_c4f7             uint8_t                           MODULES\RAMA09.ASM
+  C505h     2 B    cfg_dial_wait_ticks             uint16_t                          MODULES\RAMA09.ASM
+  C508h   312 B    route_entry_area                uint8_t[312]                      MODULES\RAMA09.ASM
+  C640h     8 B    amount_fmt_cfg                  struct amount_fmt                 MODULES\RAMA09.ASM
+  C674h     1 B    ring_flags_c674                 uint8_t                           MODULES\RAMA09.ASM
+  C682h     1 B    ncc_speed_flag                  uint8_t                           MODULES\RAMA09.ASM
+  C683h     2 B    cfg_task_evt_flags_1            uint16_t                          MODULES\RAMA09.ASM
+  C685h     2 B    cfg_task_evt_flags_2            uint16_t                          MODULES\RAMA09.ASM
+  C687h     2 B    cfg_line_dial_evt_flags_a       uint16_t                          MODULES\RAMA09.ASM
+  C689h     2 B    cfg_line_dial_evt_flags_b       uint16_t                          MODULES\RAMA09.ASM
+  C68Bh     2 B    cfg_dtmf_evt_flags              uint16_t                          MODULES\RAMA09.ASM
+  C68Fh     2 B    cfg_line_dial_evt_flags_c       uint16_t                          MODULES\RAMA09.ASM
+  C693h    15 B    slot_cfg_c693                   uint8_t[5][3]                     MODULES\RAMA09.ASM
+  C6A2h     1 B    line_call_status_flags_c6a2     uint8_t                           MODULES\RAMA09.ASM
+  C6A3h     1 B    line_call_status_flags_2        uint8_t                           MODULES\RAMA09.ASM
+  C6A4h     1 B    cfg_call_retry_limit            uint8_t                           MODULES\RAMA09.ASM
+  C6D1h     4 B  access_code_stored                uint8_t[4]                        MODULES\RAMC08.C
+  C6DAh     1 B  call_dial_flags_c6da              uint8_t                           MODULES\RAMC08.C
+  C6DBh     1 B  ncc_cfg_asci1_tx_param            uint8_t                           MODULES\RAMC08.C
+  C6DCh     1 B  ncc_cfg_param                     uint8_t                           MODULES\RAMC08.C
+  C6DDh     1 B  dla_handoff_limit_c6dd            uint8_t                           MODULES\RAMC08.C
+  C6DEh     1 B  hw_input_cfg_c6de                 uint8_t                           MODULES\RAMC08.C
+  C6DFh     2 B  hw_input2_timer_ticks             uint16_t                          MODULES\RAMC08.C
+  C6E1h     4 B  dial_prefix_block                 uint8_t[4]                        MODULES\RAMC08.C
+  C6E5h     4 B  dial_prefix_a_packed              uint8_t[4]                        MODULES\RAMC08.C
+  C6F9h     2 B  ui_msg_0f_timeout                 uint16_t                          MODULES\RAMC08.C
+  C6FBh     2 B  ui_secondary_slot_timeout         uint16_t                          MODULES\RAMC08.C
+  C6FDh     2 B  ui_menu_timeout_ticks             uint16_t                          MODULES\RAMC08.C
+  C6FFh     2 B  ui_slot_task_arg_c6ff             uint16_t                          MODULES\RAMC08.C
+  C701h     2 B  ui_task14_arg_c701                uint16_t                          MODULES\RAMC08.C
+  C703h     2 B  ui_menu_timeout_b_ticks           uint16_t                          MODULES\RAMC08.C
+  C705h     2 B  call_setup_timeout_c705           uint16_t                          MODULES\RAMC08.C
+  C707h     2 B  aux_dev_threshold_a_cfg           uint16_t                          MODULES\RAMC08.C
+  C70Bh     2 B  ui_input_timeout_ticks            uint16_t                          MODULES\RAMC08.C
+  C70Dh     2 B  service_msg_language_timeout      uint16_t                          MODULES\RAMC08.C
+  C70Fh     2 B  ui_task_flags_arg                 uint16_t                          MODULES\RAMC08.C
+  C711h     2 B  ui_call_screen_task_flags_a       uint16_t                          MODULES\RAMC08.C
+  C713h     1 B  ui_tick_step_limit                uint8_t                           MODULES\RAMC08.C
+  C714h     2 B  ui_call_screen_task_flags_b       uint16_t                          MODULES\RAMC08.C
+  C718h     2 B  call_alt_dial_ticks_a             uint16_t                          MODULES\RAMC08.C
+  C71Ah     2 B  ui_call_screen_task_flags_c       uint16_t                          MODULES\RAMC08.C
+  C71Ch     2 B  call_setup_task9_timeout_c71c     uint16_t                          MODULES\RAMC08.C
+  C71Eh     2 B  task1c_flags_arg                  uint16_t                          MODULES\RAMC08.C
+  C720h     2 B  ui_call_screen_word_src_a         uint16_t                          MODULES\RAMC08.C
+  C722h     2 B  ui_call_screen_word_src_b         uint16_t                          MODULES\RAMC08.C
+  C724h     2 B  cfg_elapsed_limit_c724            int16_t                           MODULES\RAMC08.C
+  C726h     2 B  cfg_elapsed_limit_c726            int16_t                           MODULES\RAMC08.C
+  C728h     2 B  call_alt_dial_ticks_b             uint16_t                          MODULES\RAMC08.C
+  C72Ah     2 B  call_task9_timeout_b              uint16_t                          MODULES\RAMC08.C
+  C72Ch     2 B  call_task9_timeout_c              uint16_t                          MODULES\RAMC08.C
+  C72Eh     2 B  rate_msg_task_arg_c72e            uint16_t                          MODULES\RAMC08.C
+  C732h     2 B  call_task9_timeout_d              uint16_t                          MODULES\RAMC08.C
+  C734h     2 B  call_task9_default_timeout        uint16_t                          MODULES\RAMC08.C
+  C736h     2 B  call_aux_task10_arg               uint16_t                          MODULES\RAMC08.C
+  C738h     2 B  aux_dev_threshold_b_cfg           uint16_t                          MODULES\RAMC08.C
+  C73Ah     2 B  call_tone_step_delay_c8           uint16_t                          MODULES\RAMC08.C
+  C740h     4 B  rate_msg_entries                  uint8_t[4]                        MODULES\RAMC08.C
+  C744h     1 B  rate_msg_start_cond_c744          uint8_t                           MODULES\RAMC08.C
+  C834h     1 B  rate_msg_start_cond_c834          uint8_t                           MODULES\RAMC08.C
+  DF09h     1 B  menu_gate_crc_in_b                uint8_t                           MODULES\RAMC08.C
+  DF0Bh     1 B  menu_gate_crc_in_a                uint8_t                           MODULES\RAMC08.C
+  DF0Ch     1 B  menu_gate_cfg_block_cmd           uint8_t                           MODULES\RAMC08.C
+  DF0Eh     1 B  call_event_seq_limit_df0e         uint8_t                           MODULES\RAMC08.C
+  DF0Fh     1 B  dial_pack_flags_df0f              uint8_t                           MODULES\RAMC08.C
+  DF10h     1 B  dial_option_flags_df10            uint8_t                           MODULES\RAMC08.C
+  DF11h     1 B  aab7_mode                         uint8_t                           MODULES\RAMC08.C
+  DF12h     1 B  call_cfg_flag_df12                uint8_t                           MODULES\RAMC08.C
+  DF13h     1 B  cfg_cdr_full_no_error             uint8_t                           MODULES\RAMC08.C
+  DF14h     1 B  call_task26_timer_units           uint8_t                           MODULES\RAMC08.C
+  DF21h     1 B  rate_msg_option_flags             uint8_t                           MODULES\RAMC08.C
+  DF22h     1 B  ui_screen_cfg_flags               uint8_t                           MODULES\RAMC08.C
+  DF23h     1 B  ui_call_screen_flags              uint8_t                           MODULES\RAMC08.C
+  DF24h     3 B  ledger_df24                       union ledger_aaca_u               MODULES\RAMC08.C
+  DF27h     1 B  prompt_option_flags_df27          uint8_t                           MODULES\RAMC08.C
+  DF28h     2 B  call_prompt_timer_value           uint16_t                          MODULES\RAMC08.C
+  DF2Ah     2 B  periph_txq_frame_checksum_word    uint16_t                          MODULES\RAMC08.C
+  DF2Dh     1 B  call_phase_flags_df2d             uint8_t                           MODULES\RAMC08.C
+  DF2Eh     1 B  call_event_cnt_limit_df2e         uint8_t                           MODULES\RAMC08.C
+  DF2Fh     1 B  call_tone_step_arg_df2f           uint8_t                           MODULES\RAMC08.C
+  DF30h     2 B  call_dispatch_timer_ticks_df30    uint16_t                          MODULES\RAMC08.C
+  DF32h     2 B  call_dispatch_timer_ticks_df32    uint16_t                          MODULES\RAMC08.C
+  DF34h     1 B  ncc_tx_gate_enable_cfg            uint8_t                           MODULES\RAMC08.C
+  DF35h     1 B  line_call_step_retry_limit        uint8_t                           MODULES\RAMC08.C
+  DF36h     1 B  dial_flag_interval_cfg            uint8_t                           MODULES\RAMC08.C
+  DF37h     1 B  ncc_call_event_limit_a            uint8_t                           MODULES\RAMC08.C
+  DF38h     1 B  ncc_call_event_limit_b            uint8_t                           MODULES\RAMC08.C
+  DF39h     1 B  call_event_flags                  uint8_t                           MODULES\RAMC08.C
+  DF3Ah     1 B  dial_number_len_param_b           uint8_t                           MODULES\RAMC08.C
+  DF3Bh     1 B  dial_class_entry_type2            uint8_t                           MODULES\RAMC08.C
+  DF3Ch     1 B  call_alloc_suppress_flags         uint8_t                           MODULES\RAMC08.C
+  DF3Dh     1 B  dial_number_len_param_a           uint8_t                           MODULES\RAMC08.C
+  DF3Eh     1 B  cfg_lrec_retry_limit_df3e         uint8_t                           MODULES\RAMC08.C
+  DF3Fh     1 B  lrec_count_limit                  uint8_t                           MODULES\RAMC08.C
+  DF40h     1 B  dial_class_entry_default          uint8_t                           MODULES\RAMC08.C
+  DF41h     1 B  periph_txq_option_flags           uint8_t                           MODULES\RAMC08.C
+  DF44h     2 B  cfg_card_timer_df44               uint16_t                          MODULES\RAMC08.C
+  DF46h     2 B  card_async_timeout_c              uint16_t                          MODULES\RAMC08.C
+  DF48h     2 B  card_async_timeout_d              uint16_t                          MODULES\RAMC08.C
+  DF4Ah     2 B  card_async_timeout_e              uint16_t                          MODULES\RAMC08.C
+  DF4Ch     2 B  line_current_loss_limit           uint16_t                          MODULES\RAMC08.C
+  DF4Eh     1 B  call_tone_step_hold_a             uint8_t                           MODULES\RAMC08.C
+  DF4Fh     1 B  call_tone_step_delay_f5           uint8_t                           MODULES\RAMC08.C
+  DF50h     1 B  call_tone_step_offset_f6          uint8_t                           MODULES\RAMC08.C
+  DF51h     1 B  call_tone_step_delay_f7           uint8_t                           MODULES\RAMC08.C
+  DF52h     1 B  call_tone_step_hold_b             uint8_t                           MODULES\RAMC08.C
+  DF57h   453 B  line_records                      union line_records_view           MODULES\RAMC08.C
+  E195h   170 B  dial_entries                      struct dial_entry[10]             MODULES\RAMA10.ASM
+  E595h   160 B  scard_key_tab                     uint8_t[20][8]                    MODULES\RAMC09.C
+  E635h    30 B  card_type_nibble_tbl              uint16_t[15]                      MODULES\RAMC09.C
+  E653h     2 B  call_rate_limit_e653              uint16_t                          MODULES\RAMC09.C
+  E655h     2 B  call_rate_limit_e655              uint16_t                          MODULES\RAMC09.C
+  E679h  1152 B  card_type_tbl                     union card_type_tbl_view          MODULES\RAMA11.ASM
+  E911h     5 B    craft_tel_number_rec            union craft_tel_number_rec_u      MODULES\RAMA11.ASM
+  E916h     6 B    craft_ncc_num1_head             uint8_t[6]                        MODULES\RAMA11.ASM
+  E91Ch     6 B    craft_ncc_num2_head             uint8_t[6]                        MODULES\RAMA11.ASM
+  E922h    72 B    stats_record_block              union stats_record_block_u        MODULES\RAMA11.ASM
+  E96Ah     2 B    index_image_hdr                 union rec_b2d2_hdr_u              MODULES\RAMA11.ASM
+  E96Ch     2 B    rec_b2d2_hdr                    union rec_b2d2_hdr_u              MODULES\RAMA11.ASM
+  E96Eh     2 B    call_stats_record_ptr           union call_stats_record_ptr_u     MODULES\RAMA11.ASM
+  E970h     2 B    call_rec_ptr_e970               union rec_b2d6_hdr_u              MODULES\RAMA11.ASM
+  E972h     2 B    call_rec_ptr_e972               union rec_b2d8_hdr_u              MODULES\RAMA11.ASM
+  E974h   722 B    index_image                     struct index_image_s              MODULES\RAMA11.ASM
+  EC46h   100 B  startup_rec_b2db_buf              uint8_t[0x64]                     MODULES\RAMC10.C
+  ECAAh    82 B  call_stats_record_buf             union call_stats_record_buf_u     MODULES\RAMC10.C
+  ECFCh    59 B  cdr_open_record_buf               struct cdr_open_record_buf_s      MODULES\RAMC10.C
+  ED37h    59 B  cdr_call_record_buf               union cdr_call_record_buf_u       MODULES\RAMC10.C
+  ED73h     2 B  periph_crc16_result               uint8_t[2]                        MODULES\RAMC10.C
+  ED75h    28 B  ncc_record_b40a_base              union ncc_record_b40a_base_u      MODULES\RAMC10.C
+  ED91h     2 B  cfg_ram_init_magic                uint16_t                          MODULES\RAMC10.C
+  ED93h     1 B  ncc_session_tx_flag               uint8_t                           MODULES\RAMC10.C
+  ED94h    96 B  cfg_ram_block                     uint8_t[0x60]                     MODULES\RAMC10.C
+  EDF4h     1 B  ncc_tx_pending_flag               uint8_t                           MODULES\RAMC10.C
+  EDF5h    19 B  tariff_blk1                       union tariff_blk1_view            MODULES\RAMA12.ASM
+  EDF6h    24 B    tariff_period_tbl               struct rat_ent[24]                MODULES\RAMA12.ASM
+  EE0Eh     1 B  call_rec_pub_const_3f             uint8_t                           MODULES\RAMC11.C
+  EE0Fh     1 B  call_rec_pub_tmp_byte             uint8_t                           MODULES\RAMC11.C
+  EE10h     1 B  call_rec_pub_flag_bit1            uint8_t                           MODULES\RAMC11.C
+  EE11h     2 B  call_rec_dial_digits              union call_rec_dial_digits_u      MODULES\RAMC11.C
+  EE1Bh     6 B  call_rec_pub_date6                uint8_t[6]                        MODULES\RAMC11.C
+  EE21h     1 B  call_rec_pub_route_index          uint8_t                           MODULES\RAMC11.C
+  EE22h     1 B  call_mode_param_ee22              uint8_t[1]                        MODULES\RAMC11.C
+  EE23h     1 B  opt0_latched_flag                 uint8_t                           MODULES\RAMC11.C
+  EE24h     1 B  call_rec_pub_flags                uint8_t                           MODULES\RAMC11.C
+  EE27h     1 B  ncc_session_flag_ee27             uint8_t                           MODULES\RAMC11.C
+  EE28h     4 B  ncc_req11_timestamp               uint8_t[4]                        MODULES\RAMC11.C
+  EE2Ch     1 B  ncc_call_reason_code_copy         uint8_t                           MODULES\RAMC11.C
+  EE2Dh     1 B  ncc_tx_slot_sel                   uint8_t                           MODULES\RAMC11.C
+  EE2Eh     1 B  ncc_session_flag_ee2e             uint8_t                           MODULES\RAMC11.C
+  EE2Fh     6 B  ncc_req10_timestamp               uint8_t[6]                        MODULES\RAMC11.C
+  EE35h    44 B  io_shadow_tab                     uint8_t[4][11]                    MODULES\RAMA13.ASM
+  EE35h    11 B    boot_state_tab_copy_b           struct boot_state_tab_copy_b_s    MODULES\RAMA13.ASM
+  EE40h    11 B    ncc_input_status_rec            union ncc_input_status_rec_u      MODULES\RAMA13.ASM
+  EE46h     2 B    ev_bits_a                       uint8_t[2]                        MODULES\RAMA13.ASM
+  EE48h     1 B    input_status_ee48               uint8_t                           MODULES\RAMA13.ASM
+  EE4Bh    11 B    boot_state_tab_copy_c           struct boot_state_tab_copy_c_s    MODULES\RAMA13.ASM
+  EE54h     1 B    boot_ev_reported_flags_ee54     uint8_t                           MODULES\RAMA13.ASM
+  EE56h    11 B    boot_state_tab_master           struct boot_state_tab_master_s    MODULES\RAMA13.ASM
+  EE5Ch     3 B    ev_bits_b                       uint8_t[3]                        MODULES\RAMA13.ASM
+  EE5Fh     1 B    boot_ev_latched_flags_ee5f      uint8_t                           MODULES\RAMA13.ASM
+  EE64h     1 B  ncc_call_req_pending_flag         uint8_t                           MODULES\RAMC12.C
+  EE65h     1 B  call_setup_sel_index              uint8_t                           MODULES\RAMC12.C
+  EE66h     8 B  auth_stage                        uint8_t[8]                        MODULES\RAMC12.C
+  EE7Ch     1 B  ram_u8_ee7c                       uint8_t                           MODULES\RAMC12.C
+  EE7Dh     1 B  cdr_accum_state_flags             uint8_t                           MODULES\RAMC12.C
+  EE7Eh    10 B  dial_digits                       union dial_digits_u               MODULES\RAMC12.C
+  EE88h     1 B  cdr_call_record_byte              uint8_t                           MODULES\RAMC12.C
+  EE89h    10 B  cdr_card_digits_rec               uint8_t[0xa]                      MODULES\RAMC12.C
+  EE93h     2 B  cdr_card_const_rec                uint8_t[2]                        MODULES\RAMC12.C
+  EE95h     4 B  cdr_card_bin_rec                  union cdr_card_bin_rec_u          MODULES\RAMC12.C
+  EE99h     2 B  cdr_card_digits2_rec              union cdr_card_digits2_rec_u      MODULES\RAMC12.C
+  EE9Dh     2 B  cdr_pin_digits_rec                union cdr_pin_digits_rec_u        MODULES\RAMC12.C
+  EE9Fh     1 B  cdr_call_mode_code                uint8_t                           MODULES\RAMC12.C
+  EEA0h     1 B  cdr_card_slot_aux_byte            uint8_t                           MODULES\RAMC12.C
+  EEA1h     2 B  call_charge_seq_counter           uint16_t                          MODULES\RAMC12.C
+  EEB0h    17 B  call_record_snapshot_buf          uint8_t[0x11]                     MODULES\RAMC12.C
+  EEC1h     6 B  ncc_req0c_timestamp               uint8_t[6]                        MODULES\RAMC12.C
+  EEC7h     1 B  timer_event_flags                 uint8_t                           MODULES\RAMC12.C
+  EEC8h     4 B  provision_table_value_eec8        uint32_t                          MODULES\RAMC12.C
+  EECCh     2 B  audit_rec_cursor                  struct rent *                     MODULES\RAMC12.C
+  EECEh     1 B  ncc_record_b9c8_base              uint8_t                           MODULES\RAMC12.C
+  EED0h     2 B  ncc_queue_slot_match_word         uint16_t                          MODULES\RAMC12.C
+  EED3h     1 B  ncc_queue_slot_match_byte         uint8_t                           MODULES\RAMC12.C
+  EED5h     2 B  ncc_queue_slot_match_word2        uint16_t                          MODULES\RAMC12.C
+  EED7h     5 B  ncc_msg_record_flag_buf           uint8_t[5]                        MODULES\RAMC12.C
+  EEE2h     1 B  ncc_cdr_pending_bits              uint8_t                           MODULES\RAMC12.C
+  EEE3h     1 B  ncc_ring_record_index             uint8_t                           MODULES\RAMC12.C
+  EEE4h     1 B  ncc_call_event_counter            uint8_t                           MODULES\RAMC12.C
+  EEE5h     1 B  ncc_call_req_active_flag          uint8_t                           MODULES\RAMC12.C
+  EEE6h     1 B  ncc_tx_suppress_flag              uint8_t                           MODULES\RAMC12.C
+  EEE7h     2 B  ncc_session_timeout_ticks         uint16_t                          MODULES\RAMC12.C
+  EEE9h     2 B  ncc_provision_rec_len             uint16_t                          MODULES\RAMC12.C
+  EEEBh     1 B  ncc_tx_build_flags                uint8_t                           MODULES\RAMC12.C
+  EEECh     1 B  ncc_next_tx_type                  uint8_t                           MODULES\RAMC12.C
+  EEEDh     1 B  dla_handoff_pending_a             uint8_t                           MODULES\RAMC12.C
+  EEEEh     1 B  ncc_tx_record_loop_counter        uint8_t                           MODULES\RAMC12.C
+  EEEFh     1 B  ncc_link_event_code               uint8_t                           MODULES\RAMC12.C
+  EEF0h     2 B  ncc_link_event_flags              uint16_t                          MODULES\RAMC12.C
+  EEF2h     1 B  line_call_step_counter            uint8_t                           MODULES\RAMC12.C
+  EEF3h     2 B  ncc_l2_timeouts                   uint16_t                          MODULES\RAMC12.C
+  EEF5h     2 B  ncc_connect_tmo                   uint16_t                          MODULES\RAMC12.C
+  EEF7h     2 B  ncc_tx_kick_arg                   uint16_t                          MODULES\RAMC12.C
+  EEF9h     1 B  ncc_conn_cfg_copy                 uint8_t                           MODULES\RAMC12.C
+  EEFAh     1 B  ncc_conn_seen                     uint8_t                           MODULES\RAMC12.C
+  EEFBh     2 B  ncc_rx_record_desc_ptr            uint8_t *                         MODULES\RAMC12.C
+  EEFDh     2 B  ncc_rx_frame_accepted_ptr         uint8_t *                         MODULES\RAMC12.C
+  EEFFh     2 B  ncc_rx_frame_ptr                  uint8_t *                         MODULES\RAMC12.C
+  EF01h     2 B  ncc_rx_record_len                 int16_t                           MODULES\RAMC12.C
+  EF03h     2 B  ncc_rx_bytes_left                 int16_t                           MODULES\RAMC12.C
+  EF05h     1 B  ncc_rx_seq_cur                    uint8_t                           MODULES\RAMC12.C
+  EF06h     1 B  ncc_rx_next_seq                   uint8_t                           MODULES\RAMC12.C
+  EF07h     1 B  ncc_rx_error_code                 uint8_t                           MODULES\RAMC12.C
+  EF08h     2 B  ncc_rx_remaining                  uint16_t                          MODULES\RAMC12.C
+  EF0Ah     2 B  ncc_rx_data_ptr                   uint8_t *                         MODULES\RAMC12.C
+  EF0Ch     2 B  ncc_slot_ptr                      uint8_t *                         MODULES\RAMC12.C
+  EF0Eh     1 B  ram_ef0e                          uint8_t                           MODULES\RAMC12.C
+  EF0Fh     1 B  ram_ef0f                          uint8_t                           MODULES\RAMC12.C
+  EF10h     1 B  rx_ctrl_class                     uint8_t                           MODULES\RAMC12.C
+  EF11h     1 B  ncc_slot_index                    uint8_t                           MODULES\RAMC12.C
+  EF12h     1 B  ncc_rx_ack_flags                  uint8_t                           MODULES\RAMC12.C
+  EF13h     1 B  ncc_rx_state                      uint8_t                           MODULES\RAMC12.C
+  EF14h     1 B  ncc_rx_retry_count                uint8_t                           MODULES\RAMC12.C
+  EF15h     1 B  ncc_nack_count                    uint8_t                           MODULES\RAMC12.C
+  EF16h   789 B  ncc_slots_ef16                    uint8_t[3][0x107]                 MODULES\RAMC12.C
+  F22Bh     2 B  asci1_b03_tx_len                  union asci1_b03_tx_len_u          MODULES\RAMC12.C
+  F22Dh     1 B  asci1_b03_tx_param                uint8_t                           MODULES\RAMC12.C
+  F22Eh     1 B  asci1_b03_tx_cur                  uint8_t                           MODULES\RAMC12.C
+  F22Fh     1 B  asci1_b03_tx_abort                uint8_t                           MODULES\RAMC12.C
+  F230h     2 B  ncc_tx_frame                      uint8_t *                         MODULES\RAMC12.C
+  F232h   263 B  ncc_ctl_frame_buf                 struct ncc_ctl_frame              MODULES\RAMC12.C
+  F339h   263 B  ncc_data_frame_buf                struct ncc_data_frame             MODULES\RAMC12.C
+  F440h     2 B  msg_record_buf_ptr                union msg_record_buf_ptr_u        MODULES\RAMC12.C
+  F442h     2 B  asci1_b03_tx_count                union asci1_b03_tx_count_u        MODULES\RAMC12.C
+  F444h     1 B  line_event_notify_enable          uint8_t                           MODULES\RAMC12.C
+  F445h     1 B  ncc_tx_seq                        uint8_t                           MODULES\RAMC12.C
+  F446h     1 B  ncc_l2_ctrl                       uint8_t                           MODULES\RAMC12.C
+  F447h     2 B  ncc_l2_flags                      union ncc_l2_flags_u              MODULES\RAMC12.C
+  F449h     5 B  ncc_terminal_id                   union ncc_terminal_id_u           MODULES\RAMC12.C
+  F44Eh     2 B  dla_handoff_pending_b             union dla_handoff_pending_b_u     MODULES\RAMC12.C
+  F450h     1 B  port40_out_shadow                 uint8_t                           MODULES\RAMC12.C
+  F451h     1 B  ctrl42_out_shadow                 uint8_t                           MODULES\RAMC12.C
+  F452h     1 B  eeprom_ctrl_shadow                uint8_t                           MODULES\RAMC12.C
+  F453h     1 B  ctrl40_out_shadow                 uint8_t                           MODULES\RAMC12.C
+  F454h     2 B  terminal_cond_msg_id              uint16_t                          MODULES\RAMC12.C
+  F456h     1 B  craft_install_check_code          uint8_t                           MODULES\RAMC12.C
+  F457h     1 B  event_error_count                 uint8_t                           MODULES\RAMC12.C
+  F458h     2 B  cur_tcb                           Tcb *                             MODULES\RAMC12.C
+  F45Ah     2 B  ctx_stack_ptr                     uint16_t                          MODULES\RAMC12.C
+  F545h   912 B  task_table                        Tcb[38]                           MODULES\RAMC12.C
+  F8D5h     1 B  rtc_epoch_convert_status          uint8_t                           MODULES\RAMC12.C
+  F8D6h     6 B  rtc_date_time_bytes               union rtc_date_time_bytes_u       MODULES\RAMC12.C
+  F8DCh     4 B  dl_schedule_timer_arg             union dl_schedule_timer_arg_u     MODULES\RAMC12.C
+  F8E0h     2 B  sram_integrity_magic              uint16_t                          MODULES\RAMC12.C
+  F8E2h     1 B  ui_task_aux_state                 uint8_t                           MODULES\RAMC12.C
+  F8E3h     1 B  rate_msg_busy_flag                uint8_t                           MODULES\RAMC12.C
+  F8E4h     1 B  aux_dev_vote_bit2_clear           uint8_t                           MODULES\RAMC12.C
+  F8E5h     1 B  aux_dev_vote_samples              uint8_t                           MODULES\RAMC12.C
+  F8E6h     1 B  dtmf_poll_a_pending               uint8_t                           MODULES\RAMC12.C
+  F8E7h     2 B  aux_dev_capture_threshold_a       uint16_t                          MODULES\RAMC12.C
+  F8E9h     2 B  call_event_hold_flag              uint16_t                          MODULES\RAMC12.C
+  F8EBh     2 B  call_event_phase                  int16_t                           MODULES\RAMC12.C
+  F8EDh     2 B  call_key_buf_wr_ptr               uint8_t *                         MODULES\RAMC12.C
+  F8EFh    31 B  call_key_buf                      uint8_t[0x1f]                     MODULES\RAMC12.C
+  F90Eh     2 B  call_tone_gap_tick                uint16_t                          MODULES\RAMC12.C
+  F910h     1 B  call_tone_gap_count_c             uint8_t                           MODULES\RAMC12.C
+  F911h     1 B  call_tone_gap_count_b             uint8_t                           MODULES\RAMC12.C
+  F912h     1 B  call_tone_gap_count_a             uint8_t                           MODULES\RAMC12.C
+  F913h     1 B  tone_pulse_seen_flag              uint8_t                           MODULES\RAMC12.C
+  F914h     1 B  tone_gap_ok_flag                  uint8_t                           MODULES\RAMC12.C
+  F915h     1 B  tone_gap_active_flag              uint8_t                           MODULES\RAMC12.C
+  F916h     1 B  tone_step_reserved_flag_f916      uint8_t                           MODULES\RAMC12.C
+  F917h     1 B  tone_prev_count_f917              uint8_t                           MODULES\RAMC12.C
+  F918h     1 B  tone_gap_count_small              uint8_t                           MODULES\RAMC12.C
+  F919h     4 B  tone_gap_count_a_u32              uint32_t                          MODULES\RAMC12.C
+  F91Dh     4 B  tone_gap_count_b_u32              uint32_t                          MODULES\RAMC12.C
+  F921h     2 B  tone_start_tick_f921              uint16_t                          MODULES\RAMC12.C
+  F923h     2 B  tone_gap_start_tick_f923          uint16_t                          MODULES\RAMC12.C
+  F925h     2 B  tone_pulse_elapsed_ticks          uint16_t                          MODULES\RAMC12.C
+  F927h     2 B  tone_gap_elapsed_ticks            uint16_t                          MODULES\RAMC12.C
+  F929h     1 B  periph_sub_state                  uint8_t                           MODULES\RAMC12.C
+  F92Ah     1 B  periph_handshake_retry_count      uint8_t                           MODULES\RAMC12.C
+  F92Bh     1 B  periph_link_mode                  uint8_t                           MODULES\RAMC12.C
+  F92Ch     1 B  periph_hw_busy_flag               uint8_t                           MODULES\RAMC12.C
+  F92Dh     1 B  periph_xfer_outbound_flag         uint8_t                           MODULES\RAMC12.C
+  F92Eh     1 B  tone_param_f92e                   uint8_t                           MODULES\RAMC12.C
+  F92Fh     1 B  provision_param_f92f              uint8_t                           MODULES\RAMC12.C
+  F930h     1 B  dial_pack_flag_f930               uint8_t                           MODULES\RAMC12.C
+  F931h     1 B  dla_handoff_flags                 uint8_t                           MODULES\RAMC12.C
+  F932h     1 B  dla_handoff_status                uint8_t                           MODULES\RAMC12.C
+  F933h     1 B  craft_session_active              uint8_t                           MODULES\RAMC12.C
+  F934h     1 B  ui_language                       uint8_t                           MODULES\RAMC12.C
+  F935h     4 B  timer_now                         union timer_now_u                 MODULES\RAMC12.C
+  F93Bh     2 B  event_grp0                        evgrp0_t                          MODULES\RAMC12.C
+  F93Dh     2 B  event_grp23                       evgrp23_t                         MODULES\RAMC12.C
+  F93Fh     1 B  cur_task_id                       uint8_t                           MODULES\RAMC12.C
+  F940h     1 B  terminal_cond                     uint8_t                           MODULES\RAMC12.C
+  F941h     1 B  crit_nest                         uint8_t                           MODULES\RAMC12.C
+  F942h     2 B  ring_flags                        union ring_flags_u                MODULES\RAMC12.C
+  F947h     1 B  ctx_nest_level                    uint8_t                           MODULES\RAMC12.C
+  F94Bh     1 B  isr_flag_f94b                     uint8_t                           MODULES\RAMC12.C
+  F94Ch     2 B  os_tick                           uint16_t                          MODULES\RAMC12.C
+  F94Eh     4 B  os_tick32                         uint32_t                          MODULES\RAMC12.C
+  F952h     1 B  sched_flags_f952                  uint8_t                           MODULES\RAMC12.C
+  F953h     1 B  wdog_kick_flag                    uint8_t                           MODULES\RAMC12.C
+  F954h     1 B  wdog_miss_count                   uint8_t                           MODULES\RAMC12.C
+  F956h     4 B  nvram_time_window_ref             union nvram_time_window_ref_u     MODULES\RAMC12.C
+  F95Ch     1 B  craft_error_count_clear           uint8_t                           MODULES\RAMC12.C
+  F95Eh     1 B  ncc_rec_tab_a_cursor              uint8_t                           MODULES\RAMC12.C
+  F960h     1 B  vfd_bringup_stage                 uint8_t                           MODULES\RAMC12.C
+  F961h     1 B  call_charge_update_pending_flag   uint8_t                           MODULES\RAMC12.C
+  F962h     1 B  call_display_toggle_flag          uint8_t                           MODULES\RAMC12.C
+  F965h     1 B  periph_retry_loop_count           uint8_t                           MODULES\RAMC12.C
+  F966h     1 B  track2_pack_hi_nibble             uint8_t[1]                        MODULES\RAMC12.C
+  F967h     1 B  track2_pack_lo_nibble             uint8_t                           MODULES\RAMC12.C

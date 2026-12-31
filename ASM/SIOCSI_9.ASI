@@ -1,0 +1,34 @@
+; SIOCSI_9.ASI: csio_transfer_isr -- hand-written interrupt entry: saves both register sets, holds crit_nest
+;   around csio_transfer_step (MTR1 PBAXS05: frame inline; 2.11 calls isr_enter_save_regs/isr_exit_restore_regs)
+_CSIO_TRANSFER_ISR::
+	di
+	push	af
+	push	bc
+	push	de
+	push	hl
+	ex	af,af'
+	exx
+	push	af
+	push	bc
+	push	de
+	push	hl
+	push	ix
+	ld	a,1h
+	ld	(_crit_nest),a
+	call	_CSIO_TRANSFER_STEP
+	xor	a,a
+	ld	(_crit_nest),a
+	pop	ix
+	pop	hl
+	pop	de
+	pop	bc
+	pop	af
+	exx
+	ex	af,af'
+	pop	hl
+	pop	de
+	pop	bc
+	pop	af
+	ei
+	ret
+	.extern	_crit_nest

@@ -1,0 +1,21 @@
+; BUFRINGB.ASI: ring_has_room_u8 @ w10:7ef8 (38 B) -- hand-written routine
+_RING_HAS_ROOM_U8::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	pop	ix
+	push	ix
+	push	hl
+	pop	ix
+	ld	a,(ix+3h)
+	sub	a,(ix+2h)
+	pop	ix
+	cp	a,e
+	ld	a,0h
+	ld	l,a
+	ret	nc
+	ld	a,0ffh
+	ld	l,a
+	ret

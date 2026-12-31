@@ -1,0 +1,113 @@
+; CARDBUS.ASI -- bit-banged serial card bus helpers (MTR1 window 9, 7F2Dh-7FCEh).  Hand-written leaf routines:
+; port 42h latch (shadow ctrl42_out_shadow F451): bit 6 = bus clock, bit 7 = bus data (output); the data input is
+; port 42h bit 2; the control line port 40h bit 6 (shadow ctrl40_out_shadow F453) resets the bus.
+; Register convention: no stack frame; byte results in A, input bytes in L.
+; 7F2D card_bus_clk_low
+_CARD_BUS_CLK_LOW::
+	ld	hl,_ctrl42_out_shadow
+	res	6h,(hl)
+	ld	a,(hl)
+	out0	(42h),a
+	ret
+; 7F37 card_bus_clk_high (two names in the ROM: the far-call table has a second stub, card_bus_idle)
+_CARD_BUS_IDLE::
+_CARD_BUS_CLK_HIGH::
+	ld	hl,_ctrl42_out_shadow
+	set	6h,(hl)
+	ld	a,(hl)
+	out0	(42h),a
+	ret
+; 7F41 card_bus_data_low
+_CARD_BUS_DATA_LOW::
+	ld	hl,_ctrl42_out_shadow
+	res	7h,(hl)
+	ld	a,(hl)
+	out0	(42h),a
+	ret
+; 7F4B card_bus_data_high
+_CARD_BUS_DATA_HIGH::
+	ld	hl,_ctrl42_out_shadow
+	set	7h,(hl)
+	ld	a,(hl)
+	out0	(42h),a
+	ret
+; 7F55 card_bus_reset: control line low, clock and data high, control line pulsed high then low
+_CARD_BUS_RESET::
+	ld	hl,_ctrl40_out_shadow
+	res	6h,(hl)
+	ld	a,(hl)
+	out0	(40h),a
+	call	_CARD_BUS_CLK_HIGH
+	call	_CARD_BUS_DATA_HIGH
+	ld	hl,_ctrl40_out_shadow
+	set	6h,(hl)
+	ld	a,(hl)
+	out0	(40h),a
+	ld	hl,_ctrl40_out_shadow
+	res	6h,(hl)
+	ld	a,(hl)
+	out0	(40h),a
+	ret
+; 7F77 card_bus_clk_pulse: clock low, then high
+_CARD_BUS_CLK_PULSE::
+	call	_CARD_BUS_CLK_LOW
+	call	_CARD_BUS_CLK_HIGH
+	ret
+; 7F7E card_bus_shift_in_byte: eight bits MSB first from port 42h bit 2, one clock pulse per bit; byte in A
+_CARD_BUS_SHIFT_IN_BYTE::
+	ld	b,8h
+CBSI1:
+	in0	a,(42h)
+	sla	e
+	bit	2h,a
+	jr	z,CBSI2
+	set	0h,e
+CBSI2:
+	call	_CARD_BUS_CLK_PULSE
+	djnz	CBSI1
+	ld	a,e
+	ret
+; 7F92 card_bus_data_pulse_clk_low: data low, data high, then clock low
+_CARD_BUS_DATA_PULSE_CLK_LOW::
+	call	_CARD_BUS_DATA_LOW
+	call	_CARD_BUS_DATA_HIGH
+	call	_CARD_BUS_CLK_LOW
+	ret
+; 7F9C byte_bit_count: A = number of set bits of L
+_BYTE_BIT_COUNT::
+	ld	e,0h
+	ld	a,0h
+CBBC1:
+	cp	a,l
+	jr	z,CBBC3
+	srl	l
+	jr	nc,CBBC1
+	inc	e
+	jr	CBBC1
+CBBC3:
+	ld	a,e
+	ret
+; 7FAC bit_prefix_mask: L = count of set bits to span, second stack argument low byte = bit pattern; A = mask of
+; the leading bits of the pattern up to and including its count-th set bit (0 when the count is 0)
+_BIT_PREFIX_MASK::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	pop	ix
+	ld	b,l
+	ld	a,0ffh
+	tst	b
+	jr	z,CBPM3
+CBPM1:
+	srl	a
+	jr	z,CBPM3
+	sla	e
+	jr	nc,CBPM1
+	djnz	CBPM1
+CBPM3:
+	cpl
+	ret
+	.extern	_ctrl42_out_shadow
+	.extern	_ctrl40_out_shadow

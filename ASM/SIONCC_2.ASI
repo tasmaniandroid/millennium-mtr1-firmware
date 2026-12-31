@@ -1,0 +1,44 @@
+; SIONCC_2.ASI: modem_asci1_tx_next_byte @ 03:7cf4 (75 B) -- hand-written routine
+; (entry label _modem_asci1_tx_next_byte:: and the final ret come from the C wrapper)
+	ld	a,(_asci1_b03_tx_abort)
+	and	a,a
+	jr	z,L7d00
+	xor	a,a
+	ld	(_asci1_b03_tx_abort),a
+	jr	L7d29
+L7d00:
+	ld	hl,(_asci1_b03_tx_count)
+	ld	a,h
+	or	a,l
+	jr	z,L7d1b
+	ld	(_asci1_b03_tx_len),hl
+	dec	hl
+	ld	(_asci1_b03_tx_count),hl
+	ld	hl,(_msg_record_buf_ptr)
+	ld	a,(hl)
+	out0	(07h),a
+	inc	hl
+	ld	(_msg_record_buf_ptr),hl
+	jr	L7d3e
+L7d1b:
+	ld	de,(_asci1_b03_tx_len)
+	ld	a,d
+	or	a,e
+	jr	z,L7d3e
+	ld	a,(_asci1_b03_tx_param)
+	ld	(_asci1_b03_tx_cur),a
+L7d29:
+	in0	a,(05h)
+	and	a,0feh
+	and	a,0fbh
+	out0	(05h),a
+	ld	bc,00h
+	ld	(_asci1_b03_tx_len),bc
+	ld	(_asci1_b03_tx_count),bc
+L7d3e:
+	.extern	_asci1_b03_tx_abort
+	.extern	_asci1_b03_tx_count
+	.extern	_asci1_b03_tx_len
+	.extern	_msg_record_buf_ptr
+	.extern	_asci1_b03_tx_param
+	.extern	_asci1_b03_tx_cur

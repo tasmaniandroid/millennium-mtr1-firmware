@@ -1,0 +1,38 @@
+/* ERRCTR.C -- Error counters clear (split out of MSGREQ: diagnostics, not UI messaging).
+ * 1 C function(s).
+ */
+#include "TYPES.H"
+#include "BUFPOOL.H"
+#include "CARDSLOT.H"
+#include "APDUFN.H"
+#include "CARD.H"
+#include "GLOBALS.H"
+#include "HW.H"
+
+#include "CONST_TA.H"   /* resident CONST pool objects: one declaration each */
+#include "ERRCTR.H"
+#include "HWBOOT.H"
+#include "NCCSESS.H"
+/* 5665h: the I/O shadow row update (2.11 name event_flag_tables_update; the MTR1 tree names it as HKSTATE does) */
+
+#undef diag_inc_thunk
+
+#define diag_inc_thunk(a) ncc_diag_inc((uint16_t *)(uintptr_t)(a))
+
+/* ---- functions this module calls ---- */
+
+/* ---- functions defined in this module ---- */
+void error_counters_clear(uint8_t force);
+
+void error_counters_clear(uint8_t force)
+{
+    if (force != 0 || cfg_ram_init_magic != 0xa55a) {
+        uint8_t *p;
+        for (p = cfg_ram_block; p < cfg_ram_block + sizeof(cfg_ram_block); p++)
+            *p = 0;
+        event_error_count = 0;
+        io_shadow_update(0, 0x80, 0);
+        io_shadow_update(1, 0xe0, 0);
+    }
+    cfg_ram_init_magic = 0xa55a;
+}

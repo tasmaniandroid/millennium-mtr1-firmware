@@ -1,0 +1,195 @@
+; FW.LNK -- PBAXS05 single native SLINK link (banked; SLINK 2.99b, identical under 2.53 where it fits).  SLINK @FW.LNK -B3000h -FB -G0 -K- -MNDB -OFW
+(CODE,start=0,at=0)
+(CONST)
+(BANK_CODE)   ; MMU180 + far-call veneers (3A54h)
+(DATA)
+OBJ\VORDER   ; first object: owns every veneer (table order = its .extern order)
+OBJ\CRT0   ; resident 0000-0218
+OBJ\KSCHED   ; resident 0219-0514
+OBJ\KISR   ; resident 0515-0651
+OBJ\KIPC   ; resident 0652-09d4
+OBJ\KTIME   ; resident 09d5-0a36
+OBJ\KUTIL   ; resident 0a37-0b8c
+OBJ\TONESEQ   ; resident 0b8d-0c33
+SC180.LIB   ; 1993 SC180.LIB: the 41 members the image carries pull by reference and land at 0C34h in library order
+OBJ\CPOOL
+OBJ\ABSSYMS   ; equates only (no bytes)
+OBJ\RAMA00   ; RAM map 8000h-803Bh (container + cells inside it, as labels)
+OBJ\RAM8000   ; RAM map 803Ch-8041h (C definitions)
+OBJ\RAMC00   ; RAM map 80BEh-812Dh (C definitions)
+OBJ\RAMA01   ; RAM map 812Eh-813Ch (container + cells inside it, as labels)
+OBJ\RAMC01   ; RAM map 813Dh-868Dh (C definitions)
+OBJ\RAMA02   ; RAM map 868Eh-8691h (container + cells inside it, as labels)
+OBJ\RAMC02   ; RAM map 8692h-8699h (C definitions)
+OBJ\RAMA03   ; RAM map 869Ah-869Dh (container + cells inside it, as labels)
+OBJ\RAMC03   ; RAM map 869Eh-8960h (C definitions)
+OBJ\RAMA04   ; RAM map 8961h-896Eh (container + cells inside it, as labels)
+OBJ\RAMC04   ; RAM map 896Fh-8BFAh (C definitions)
+OBJ\RAMA05   ; RAM map 8BFBh-8C00h (container + cells inside it, as labels)
+OBJ\RAMA06   ; RAM map 8C01h-8CA2h (container + cells inside it, as labels)
+OBJ\RAMC05   ; RAM map 8CA3h-A6ADh (C definitions)
+OBJ\RAMA07   ; RAM map A6AEh-A6B0h (container + cells inside it, as labels)
+OBJ\RAMC06   ; RAM map A6B1h-A952h (C definitions)
+OBJ\RAMA08   ; RAM map A953h-AC88h (container + cells inside it, as labels)
+OBJ\RAMC07   ; RAM map AC89h-C3FDh (C definitions)
+OBJ\RAMA09   ; RAM map C3FEh-C6D0h (container + cells inside it, as labels)
+OBJ\RAMC08   ; RAM map C6D1h-E194h (C definitions)
+OBJ\RAMA10   ; RAM map E195h-E23Eh (container + cells inside it, as labels)
+OBJ\RAMC09   ; RAM map E23Fh-E678h (C definitions)
+OBJ\RAMA11   ; RAM map E679h-EC45h (container + cells inside it, as labels)
+OBJ\RAMC10   ; RAM map EC46h-EDF4h (C definitions)
+OBJ\RAMA12   ; RAM map EDF5h-EE0Dh (container + cells inside it, as labels)
+OBJ\RAMC11   ; RAM map EE0Eh-EE34h (C definitions)
+OBJ\RAMA13   ; RAM map EE35h-EE60h (container + cells inside it, as labels)
+OBJ\RAMC12   ; RAM map EE61h-F9FFh (C definitions)
+(BCODE=CODE,banked,start=5000h,at=5000h)
+OBJ\UIDISP
+OBJ\CRFCOANS
+OBJ\PORTIO
+(B01CODE=CODE,banked)   ; forced bank break: window 1
+OBJ\CDRRESET
+OBJ\CDRREC
+OBJ\CFGPOLL
+OBJ\RNGREC
+OBJ\STACLOSE
+OBJ\CALPHVAL
+OBJ\CALPHNRM
+OBJ\CALDMA0
+(B02CODE=CODE,banked)   ; forced bank break: window 2
+OBJ\PERTXQ
+OBJ\PERLINK
+OBJ\RATMSG
+OBJ\MSGQ
+(B03CODE=CODE,banked)   ; forced bank break: window 3
+OBJ\NCCSESS
+OBJ\AUXDEV
+OBJ\SIONCC1
+(B04CODE=CODE,banked)   ; forced bank break: window 4
+OBJ\CALDIGCP
+OBJ\CALEV44
+OBJ\DIGPACK
+OBJ\DIGCOPY
+OBJ\CALCLTBL
+OBJ\NIBPACK
+OBJ\CALREC
+OBJ\CALCLTBB
+OBJ\CALACCT
+OBJ\UIMODE
+OBJ\UIIDLE
+OBJ\CRFCHK
+OBJ\CRFCMD
+OBJ\CRFPROMP
+(B05CODE=CODE,banked)   ; forced bank break: window 5
+OBJ\CALSTEP
+OBJ\CALACT
+OBJ\CALCDRPF
+OBJ\CFGWRBK
+(B06CODE=CODE,banked)   ; forced bank break: window 6
+OBJ\CALTYPE
+OBJ\PRVTAB
+OBJ\CDRSUM
+OBJ\NCCL2
+(B07CODE=CODE,banked)   ; forced bank break: window 7
+OBJ\DLAHAND
+OBJ\RATTARIF
+OBJ\RATSTART
+OBJ\LINEND
+OBJ\LINDIAL
+OBJ\RTCCMP
+OBJ\TMRSLOT
+OBJ\SIOCSIO
+OBJ\SPCITC
+(B08CODE=CODE,banked)   ; forced bank break: window 8
+OBJ\CALVEND
+OBJ\CALGATE
+OBJ\CRDTYPE
+OBJ\RTCCAL
+OBJ\CALCDRPB
+OBJ\HWPORTCB
+OBJ\HWP40B3
+OBJ\KEYTONE
+OBJ\HWPORTCC
+OBJ\SVCMODE
+OBJ\SWPCTL
+OBJ\SWPSTATE
+(B09CODE=CODE,banked)   ; forced bank break: window 9
+OBJ\HKSTATE
+OBJ\DIANUM
+OBJ\HWLINPOL
+OBJ\DTMPOLL
+OBJ\DTMFKEY
+OBJ\STABLOCK
+OBJ\CALWINDW
+OBJ\UISLOT
+OBJ\UIDISPB
+OBJ\UISLOTB
+OBJ\DTMSESS
+OBJ\DIAALT
+OBJ\DTMEVT
+OBJ\CARDBUS
+(B10CODE=CODE,banked)   ; forced bank break: window 10
+OBJ\HWBOOT
+OBJ\EVTFLAG
+OBJ\PROVFLAG
+OBJ\CALSTATE
+OBJ\CALEVENT
+OBJ\VFDDRV
+OBJ\ERRCTR
+OBJ\PERTXQB
+OBJ\CALPHSET
+OBJ\CALPHNRB
+OBJ\RATLKUP
+OBJ\BUFRINGB
+OBJ\RST08FAR
+(B11CODE=CODE,banked)   ; forced bank break: window 11
+OBJ\UISTATE
+OBJ\HWBTSTAT
+OBJ\HWFLAG
+OBJ\MDMREGB
+OBJ\UTLCONV
+OBJ\CFGEEP
+OBJ\MDMDEF
+OBJ\HWBRDINI
+OBJ\CNUART16
+OBJ\HWPORTCD
+OBJ\HWP40B3B
+OBJ\HWP40B3C
+OBJ\HWINIT
+OBJ\CNUART
+OBJ\TMRUPTM
+OBJ\VFDPORT
+OBJ\VFDDRVB
+OBJ\VFDDLY
+(B12CODE=CODE,banked)   ; forced bank break: window 12
+OBJ\TARIFOVR
+OBJ\RATMSGB
+OBJ\SWPTRK2
+(B13CODE=CODE,banked)   ; forced bank break: window 13
+OBJ\CRFOPS
+OBJ\CRFMENU
+OBJ\CRFNUMOP
+(B14CODE=CODE,banked)   ; forced bank break: window 14
+OBJ\CARDSESS
+OBJ\LRCSTATB
+OBJ\CRDBCD
+(B15CODE=CODE,banked)   ; forced bank break: window 15
+OBJ\CALTONE
+OBJ\CALDIGCB
+(B16CODE=CODE,banked)   ; forced bank break: window 16
+OBJ\DESSPTBL
+(RAM8,start=8000h,at=40000h)   ; RAM 8000h-8041h: the RAM map units below the C library BSS, in link order
+(BSS,start=8042h,at=40042h)   ; first common-area-1 segment: CBAR 85h, CBR 38h; _errno 8042h, __bank_sp 8044h; then the RAM map units 80BEh-F9FFh in link order
+(VORDER,start=4800h,at=4800h,omit)   ; reference-only object: in the unused resident gap 4662h-4FFFh (no bytes); the RAM map fills 8000h-F9FFh
+-R_task_set_flags_alt=_task_set_flags
+-R_task_clear_flags_alt=_task_clear_flags
+-R___di=_irq_disable
+-R__memcpy=_memcpy
+-R__memset=_memset
+-R_memset_alt=_memset
+-R__strlen=_strlen
+-R_ctrl_code_translate_copy=_digits_copy_key0_as_zero
+-R_call_step_table_run_P2a=_dialstr_stack_top_check
+-R_ncc_link_event_alt=_ncc_link_event
+-R_lrec_clear=_card_sess_block_clear
+-R_portc3_release_signal_task=_portc3_set_bit3
+-R_rtc_datetime_to_epoch_alt2=_rtc_datetime_to_epoch

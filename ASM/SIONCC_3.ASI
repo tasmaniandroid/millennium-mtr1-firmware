@@ -1,0 +1,48 @@
+; SIONCC_3.ASI: ncc_rx_timeout_reset_state @ 03:7d3f (70 B) -- hand-written routine
+; TASK_<role> kernel task ids (generated per ROM)
+	.include	"ASM\TASKIDSA.INC"
+_NCC_RX_TIMEOUT_RESET_STATE::
+	di
+	ld	a,1h
+	ld	(_crit_nest),a
+	ld	a,(_ram_ef0f)
+	and	a,a
+	jr	nz,L7d52
+	ld	a,1h
+	ld	(_ram_ef0f),a
+	jr	L7d7f
+L7d52:
+	ld	a,(_ncc_rx_state)
+	cp	a,80h
+	jr	z,L7d7a
+	cp	a,81h
+	jr	z,L7d6c
+	cp	a,2h
+	jr	c,L7d7a
+	ld	a,(_rx_ctrl_class)
+	and	a,a
+	jr	nz,L7d7a
+	ld	a,1h
+	ld	(_ncc_rx_error_code),a
+L7d6c:
+	ld	a,(_ncc_slot_index)
+	ld	(_ncc_rx_seq_cur),a
+	ld	l,TASK_NCC_L2
+	ld	de,200h
+	call	_task_post_evt_nodata
+L7d7a:
+	ld	a,0h
+	ld	(_ncc_rx_state),a
+L7d7f:
+	xor	a,a
+	ld	(_crit_nest),a
+	ei
+	ret
+	.extern	_crit_nest
+	.extern	_ram_ef0f
+	.extern	_ncc_rx_state
+	.extern	_rx_ctrl_class
+	.extern	_ncc_rx_error_code
+	.extern	_ncc_slot_index
+	.extern	_ncc_rx_seq_cur
+	.extern	_task_post_evt_nodata

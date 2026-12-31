@@ -1,0 +1,94 @@
+/* SIOCSIO.C -- CSIO serial bus: idle signal, state reset, bus release/abort, P40 bit7 pulse step.
+ * 1 C function(s), 11 assembly routine(s).
+ */
+#include "TYPES.H"
+#include "BUFPOOL.H"
+#include "HW.H"
+#include "CARD.H"
+#include "GLOBALS.H"
+
+#include "CONST_TA.H"   /* resident CONST pool objects: one declaration each */
+#include "SIOCSIO.H"
+
+/* ---- functions this module calls ---- */
+
+/* ---- functions defined in this module ---- */
+void csio_abort_reset(void);
+
+/* sig929d_clear_bits (w07:7c5f): 2.11: 03:664a (was b03_gap_664a) -- hand assembly, ASM\SIOCSIO.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSIO.ASI"
+#endasm
+
+/* sysflag_929d_set_mask_bit3 (w07:7c9a) -- hand assembly, ASM\SIOCSI_2.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSI_2.ASI"
+#endasm
+
+/* csio_idle_signal_80 (w07:7cb2) -- hand assembly, ASM\SIOCSI_3.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSI_3.ASI"
+#endasm
+
+/* call_input_pending_dec (w07:7cc5) -- hand assembly, ASM\SIOCSI_4.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSI_4.ASI"
+#endasm
+
+/* csio_state_reset (w07:7ccf): hand-written routine in ASM\SIOCSI_5.ASI, given a C definition here so the
+ * calls in this module stay local (no far-call stub); the fragment holds its body without the final ret. */
+void csio_state_reset()
+{
+#asm
+	.include	"ASM\SIOCSI_5.ASI"
+#endasm
+}
+
+/* csio_release_bus (w07:7cdf): hand-written routine in ASM\SIOCSI_6.ASI, given a C definition here so the
+ * calls in this module stay local (no far-call stub); the fragment holds its body without the final ret. */
+void csio_release_bus()
+{
+#asm
+	.include	"ASM\SIOCSI_6.ASI"
+#endasm
+}
+
+void csio_abort_reset(void)
+{
+    csio_state_reset();
+    csio_release_bus();
+}
+
+/* csio_p40_bit7_pulse_step (w07:7d06) -- hand assembly, ASM\SIOCSI_7.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSI_7.ASI"
+#endasm
+
+/* csio_peer_link_fsm (w07:7d3e) -- hand assembly, ASM\SIOCSI_8.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSI_8.ASI"
+#endasm
+
+/* csio_transfer_isr (w07:7e1b) -- hand assembly, ASM\SIOCSI_9.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCSI_9.ASI"
+#endasm
+
+/* csio_transfer_step (w07:7e42) -- hand assembly, ASM\SIOCS_10.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCS_10.ASI"
+#endasm
+
+/* b03_gap_68a2 (w07:7ecf) -- hand assembly, ASM\SIOCS_11.ASI */
+#asm
+	.cseg
+	.include	"ASM\SIOCS_11.ASI"
+#endasm

@@ -1,0 +1,16 @@
+; CNUARB_3.ASI: coin_uart_tx_next_or_dis @ w11:7ce5 (23 B) -- hand-written routine (MTR1 PBAXS05)
+_COIN_UART_TX_NEXT_OR_DIS::
+	ld	hl,_coin_uart_soft_state+43
+	call	_ringbuf_pop_byte
+	ld	a,h
+	and	a,a
+	jr	nz,L_tx_dis
+	out0	(6h),l
+	ret
+L_tx_dis:
+	in0	a,(4h)
+	and	a,0feh
+	out0	(4h),a
+	ret
+	.extern	_ringbuf_pop_byte
+	.extern	_coin_uart_soft_state

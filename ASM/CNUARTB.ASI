@@ -1,0 +1,33 @@
+; CNUARTB.ASI: coin_uart_rx_event_post @ w11:7ca3 (53 B) -- hand-written routine (MTR1 PBAXS05, ASCI0)
+; TASK_<role> kernel task ids (generated per ROM)
+	.include	"ASM\TASKIDSA.INC"
+_COIN_UART_RX_EVENT_POST::
+	ld	d,a
+	in0	e,(8h)
+	in0	a,(0h)
+	and	a,0f7h
+	out0	(0h),a
+	ld	a,d
+	and	a,70h
+	jr	nz,L_rx_err
+	ld	hl,_coin_uart_soft_state+31
+	call	_ringbuf_push_byte
+	or	a,a
+	jr	nz,L_rx_full
+	ld	l,TASK_PERIPH_POLL
+	ld	de,100h
+	call	_task_post_evt_nodata
+	ret
+L_rx_err:
+	ld	l,TASK_PERIPH_POLL
+	ld	de,200h
+	call	_task_post_evt_nodata
+	ret
+L_rx_full:
+	ld	l,TASK_PERIPH_POLL
+	ld	de,400h
+	call	_task_post_evt_nodata
+	ret
+	.extern	_ringbuf_push_byte
+	.extern	_task_post_evt_nodata
+	.extern	_coin_uart_soft_state

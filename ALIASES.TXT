@@ -1,0 +1,51 @@
+ALIASES.TXT -- spellings the ROM forces: second public names of one routine, and declaration
+shapes a caller must use against another module's definition (each such shape is one linker
+Warning 184, type mismatch between extern and public; the bytes require it)
+
+Second public names (the ROM has one far-call stub per name):
+  _card_bus_idle  = _card_bus_clk_high  (veneer slot 3b40h)
+
+Extern spellings bound by the -R lines of FW.LNK (a module's spelling of a public of the tree; same symbol in the image):
+  _task_set_flags_alt                = _task_set_flags                    (resident code)
+  _task_clear_flags_alt              = _task_clear_flags                  (resident code)
+  ___di                              = _irq_disable                       (resident code)
+  __memcpy                           = _memcpy                            (resident code)
+  __memset                           = _memset                            (resident code)
+  _memset_alt                        = _memset                            (resident code)
+  __strlen                           = _strlen                            (resident code)
+  _ctrl_code_translate_copy          = _digits_copy_key0_as_zero          (veneer)
+  _call_step_table_run_P2a           = _dialstr_stack_top_check           (veneer)
+  _ncc_link_event_alt                = _ncc_link_event                    (veneer)
+  _lrec_clear                        = _card_sess_block_clear             (veneer)
+  _portc3_release_signal_task        = _portc3_set_bit3                   (veneer)
+  _rtc_datetime_to_epoch_alt2        = _rtc_datetime_to_epoch             (veneer)
+
+Forced declaration shapes (caller's extern differs from the definition):
+  CALWINDW.C declares  uint16_t ui_dial_flag0_test(void)   -- definition in AUXDEV.C returns uint8_t.
+    The ROM tests the result as a word (w9:6db3h  ld a,l / or h); the byte prototype gives or a.
+  CALSTATE.C declares  uint8_t call_aux_rdy_far_b24_codes(void)   -- definition in AUXDEV.C returns void.
+    The ROM tests the result (w10: or a after the call); the void prototype leaves no test.
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).
+  CRFOPS.C declares  void dla_handoff_try_complete()   -- definition in DLAHAND.C returns uint16_t.
+    The ROM restores hl after the call (w13:6096h  pop hl); the uint16_t prototype protects the result (pop de).

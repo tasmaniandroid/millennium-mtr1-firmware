@@ -1,0 +1,8 @@
+; CNUARB_2.ASI: coin_uart_tx_irq_enable @ w11:7cd8 (13 B) -- hand-written routine (MTR1 PBAXS05, ASCI0 STAT0 bit 0)
+_COIN_UART_TX_IRQ_ENABLE::
+	in0	a,(4h)
+	tst	1h
+	ret	nz
+	or	a,1h
+	out0	(4h),a
+	ret

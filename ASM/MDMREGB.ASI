@@ -1,0 +1,254 @@
+; MDMREGB.ASI -- modem chip register helpers, second group (MTR1 window 11, 71CFh-7349h).  Hand-written leaf
+; routines in the register convention (L = register index, E = value; results in A).  The chip is accessed
+; through port 40h (shadow ctrl40_out_shadow F453h, written back to the port only: no shadow store) with the data
+; input on port E0h.  The eight register-setting entries (71CFh-721Ah, slots 43FE-441C, 45F0, 45F6) call the
+; register-write routine at 7273h, which has no veneer slot; 7263h is its stack-argument entry (slot 4422).
+; 71CF modem_write_cr0_1b
+_modem_write_cr0_1b::
+	ld	e,1bh
+	ld	l,0h
+	call	_modem_reg_write
+	ret
+; 71D7 modem_set_receive
+_modem_set_receive::
+	ld	e,19h
+	ld	l,0h
+	call	_modem_reg_write
+	ret
+; 71DF modem_write_cr1_08_cr0_1b
+_modem_write_cr1_08_cr0_1b::
+	ld	e,8h
+	ld	l,1h
+	call	_modem_reg_write
+	ld	e,1bh
+	ld	l,0h
+	call	_modem_reg_write
+	ret
+; 71EE modem_set_transmit
+_modem_set_transmit::
+	ld	e,88h
+	ld	l,1h
+	call	_modem_reg_write
+	ld	e,1bh
+	ld	l,0h
+	call	_modem_reg_write
+	ret
+; 71FD modem_write_cr3_00
+_modem_write_cr3_00::
+	ld	e,0h
+	ld	l,3h
+	call	_modem_reg_write
+	ret
+; 7205 modem_write_cr3_80
+_modem_write_cr3_80::
+	ld	e,80h
+	ld	l,3h
+	call	_modem_reg_write
+	ret
+; 720D modem_write_cr3_or_90_cr0_1b: register 3 = a | 90h, then register 0 = 1Bh (a arrives in L)
+_modem_write_cr3_or_90_cr0_1b::
+	ld	a,l
+	or	a,90h
+	ld	e,a
+	ld	l,3h
+	call	_modem_reg_write
+	call	_modem_write_cr0_1b
+	ret
+; 721A modem_set_receive_cr3_80
+_modem_set_receive_cr3_80::
+	call	_modem_set_receive
+	ld	e,80h
+	ld	l,3h
+	call	_modem_reg_write
+	ret
+; 7225 modem_reg_read: register L -> A (eight bits clocked in from port E0h bit 4, MSB first)
+_modem_reg_read::
+	sla	l
+	sla	l
+	sla	l
+	sla	l
+	call	__di
+	ld	a,(_ctrl40_out_shadow)
+	set	2h,a
+	and	a,0efh
+	and	a,0dfh
+	or	a,l
+	out	(40h),a
+	res	2h,a
+	ld	b,8h
+	jr	L7r_in
+L7r_clk:
+	res	1h,a
+	out	(40h),a
+L7r_in:
+	set	1h,a
+	out	(40h),a
+	in0	l,(0e0h)
+	bit	4h,l
+	scf
+	jr	nz,L7r_hi
+	ccf
+L7r_hi:
+	rr	h
+	djnz	L7r_clk
+	ld	a,(_ctrl40_out_shadow)
+	set	2h,a
+	out	(40h),a
+	ld	a,h
+	call	_crit_exit_keep_ix
+	ret
+; 7263 modem_reg_write_stk (slot 4422): arguments from the caller's stack frame (E, D), falls into the register write
+_modem_reg_write_stk::
+	push	ix
+	ld	ix,0h
+	add	ix,sp
+	ld	e,(ix+6h)
+	ld	d,(ix+7h)
+	pop	ix
+; 7273 modem_reg_write: register L <- E (eight bits out, LSB first), no veneer slot
+_modem_reg_write::
+	sla	l
+	sla	l
+	sla	l
+	sla	l
+	call	__di
+	ld	a,(_ctrl40_out_shadow)
+	set	2h,a
+	and	a,0efh
+	and	a,0dfh
+	or	a,l
+	ld	b,8h
+L7w_bit:
+	srl	e
+	jr	nc,L7w_one
+	res	0h,a
+	jr	L7w_clk
+L7w_one:
+	set	0h,a
+L7w_clk:
+	set	1h,a
+	out	(40h),a
+	res	1h,a
+	out	(40h),a
+	djnz	L7w_bit
+	res	3h,a
+	set	1h,a
+	out	(40h),a
+	set	3h,a
+	out	(40h),a
+	call	_crit_exit_keep_ix
+	ret
+; 72AC modem_signal_debounce_tick (slot 4632): for each armed slot (4 entries of 8 B at slot_tab 87AFh) count down,
+; sample register 2 once per call into modem_signal_sample (87ACh) and post a state-change event to the line task
+; after the slot's confirm count
+_modem_signal_debounce_tick::
+	ld	a,(_slot_any_armed_flag)
+	or	a,a
+	jp	z,L7d_end
+	ld	l,2h
+	call	_modem_reg_read
+	ld	(_modem_signal_sample),a
+	ld	b,0h
+	ld	hl,_slot_tab
+	push	hl
+	pop	ix
+	ld	a,(_slot_armed_mask)
+	ld	c,a
+L7d_next:
+	srl	c
+	jp	nc,L7d_adv
+	dec	(hl)
+	jr	nz,L7d_adv
+	ld	a,(ix+5h)
+	ld	(hl),a
+	inc	hl
+	push	hl
+	ld	a,(hl)
+	cp	a,0h
+	inc	hl
+	jr	z,L7d_zero
+	ld	a,(_modem_signal_sample)
+	and	a,(hl)
+	cp	a,(hl)
+	inc	hl
+	jr	z,L7d_clr
+	inc	(hl)
+	ld	a,(ix+6h)
+	cp	a,(hl)
+	pop	hl
+	jr	z,L7d_ev0
+	jr	nc,L7d_adv
+L7d_ev0:
+	push	bc
+	push	hl
+	ld	a,(_line_slot_arm_tick)
+	ld	l,a
+	ld	de,2h
+	scf
+	inc	b
+L7d_sh0:
+	rl	d
+	djnz	L7d_sh0
+	call	_task_post_evt_nodata
+	pop	hl
+	pop	bc
+	ld	a,0h
+	ld	(hl),a
+	jr	L7d_adv
+L7d_clr:
+	ld	(hl),0h
+	pop	hl
+	jr	L7d_adv
+L7d_zero:
+	ld	a,(_modem_signal_sample)
+	and	a,(hl)
+	cp	a,(hl)
+	inc	hl
+	inc	hl
+	jr	nz,L7d_clr1
+	inc	(hl)
+	ld	a,(ix+7h)
+	cp	a,(hl)
+	pop	hl
+	jr	z,L7d_ev1
+	jr	nc,L7d_adv
+L7d_ev1:
+	push	bc
+	push	hl
+	ld	a,(_line_slot_arm_tick)
+	ld	l,a
+	ld	de,1h
+	scf
+	inc	b
+L7d_sh1:
+	rl	d
+	djnz	L7d_sh1
+	call	_task_post_evt_nodata
+	pop	hl
+	pop	bc
+	ld	a,1h
+	ld	(hl),a
+	jr	L7d_adv
+L7d_clr1:
+	ld	(hl),0h
+	pop	hl
+L7d_adv:
+	ld	de,8h
+	add	ix,de
+	push	ix
+	pop	hl
+	inc	b
+	ld	a,b
+	cp	a,4h
+	jp	nz,L7d_next
+L7d_end:
+	ret
+	.extern	__di
+	.extern	_crit_exit_keep_ix
+	.extern	_ctrl40_out_shadow
+	.extern	_slot_any_armed_flag
+	.extern	_modem_signal_sample
+	.extern	_slot_armed_mask
+	.extern	_line_slot_arm_tick
+	.extern	_task_post_evt_nodata
+	.extern	_slot_tab

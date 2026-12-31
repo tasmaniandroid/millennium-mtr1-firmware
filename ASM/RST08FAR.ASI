@@ -1,0 +1,78 @@
+; RST08FAR.ASI: rst08_far_call @ w10:7f98 (62 B), rst08_far_return @ w10:7fd6 (32 B), rst08_fetch_target @ w10:7ff6 (9 B)
+; -- hand-written routines, register convention (no stack-ABI frame).
+; RST 08h lands here through the jump veneer 4638h.  A far-call stub is `call stub` with
+; `stub: rst 08h / .dw target / .db bank`: the stub's address+1 (the inline target word and bank byte) is on top
+; of the stack, the caller's return address below it.  The caller's return address and the current BBR are pushed
+; on a frame stack (cell _rst_frame_ptr, entries of 3 bytes), the new bank is selected and the target is entered
+; with rst08_far_return as its return address; that routine pops the frame, restores BBR and returns to the caller.
+; Registers are preserved across both halves through the save cells; interrupts are re-enabled on exit only when
+; no critical section is active (_crit_nest == 0).
+	.extern	_rst_save_bc
+	.extern	_rst_save_de
+	.extern	_rst_save_hl
+	.extern	_rst_frame_ptr
+	.extern	_crit_nest
+	.public	_RST08_FAR_CALL
+	.public	_RST08_FAR_RETURN
+	.public	_RST08_FETCH_TARGET
+_RST08_FAR_CALL::
+	di
+	ld	(_rst_save_hl),hl
+	ld	(_rst_save_de),de
+	ld	(_rst_save_bc),bc
+	pop	de
+	pop	bc
+	push	af
+	ld	hl,(_rst_frame_ptr)
+	ld	(hl),c
+	inc	hl
+	ld	(hl),b
+	inc	hl
+	in0	b,(39h)
+	ld	(hl),b
+	inc	hl
+	ld	(_rst_frame_ptr),hl
+	ex	de,hl
+	call	_RST08_FETCH_TARGET
+	pop	af
+	ld	hl,_RST08_FAR_RETURN
+	push	hl
+L_rst08_enter:
+	push	bc
+	ld	bc,(_rst_save_bc)
+	ld	de,(_rst_save_de)
+	ld	hl,(_rst_save_hl)
+	push	af
+	ld	a,(_crit_nest)
+	and	a
+	jp	nz,L_rst08_noei
+	ei
+L_rst08_noei:
+	pop	af
+	ret
+_RST08_FAR_RETURN::
+	di
+	ld	(_rst_save_hl),hl
+	ld	(_rst_save_de),de
+	ld	(_rst_save_bc),bc
+	push	af
+	ld	hl,(_rst_frame_ptr)
+	dec	hl
+	ld	a,(hl)
+	out0	(39h),a
+	dec	hl
+	ld	b,(hl)
+	dec	hl
+	ld	c,(hl)
+	ld	(_rst_frame_ptr),hl
+	pop	af
+	jr	L_rst08_enter
+	.db	0d7h
+_RST08_FETCH_TARGET::
+	ld	c,(hl)
+	inc	hl
+	ld	b,(hl)
+	inc	hl
+	ld	a,(hl)
+	out0	(39h),a
+	ret

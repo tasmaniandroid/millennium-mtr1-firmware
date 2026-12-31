@@ -1,0 +1,18 @@
+; SIONCC_6.ASI: asci1_set_rate_cfg @ 03:7f5c (30 B) -- hand-written routine
+_ASCI1_SET_RATE_CFG::
+	di
+	ld	a,l
+	and	a,a
+	jr	z,L7f73
+	ld	a,8h
+	out0	(5h),a
+	ld	a,64h
+	out0	(1h),a
+	ld	a,0bh
+	out0	(3h),a
+	jp	_crit_exit_keep_ix
+L7f73:
+	xor	a,a
+	out0	(5h),a
+	jp	_crit_exit_keep_ix
+	.extern	_crit_exit_keep_ix

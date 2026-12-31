@@ -1,0 +1,13 @@
+; VFDDLY.ASI: delay_loop_alt @ w11:7dbb (11 B) -- hand-written routine (MTR1 PBAXS05; one nop, 2.11 delay_loop_hl has three)
+_DELAY_LOOP_ALT::
+L_dly:
+	nop
+	push	hl
+	pop	hl
+	push	hl
+	pop	hl
+	dec	hl
+	ld	a,h
+	or	a,l
+	jr	nz,L_dly
+	ret

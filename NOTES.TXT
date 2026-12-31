@@ -1,0 +1,71 @@
+NOTES.TXT -- design notes
+
+  * Toolchain: SC180 1.60d, SASM, SLINK 2.99b, the 1993 SC180.LIB (from the Softools kit, not in the tree).  Linked with SLINK
+    2.99b.  SLINK 2.53, the version the original was linked with, and SLINK 2.99b produce byte-identical images on
+    this tree up to the point where 2.53's 16-bit arena is exhausted (proven on the complete windows 0-7 tree,
+    452 KB used); the finished tree (676 KB) is linked by SLINK 2.99b (Fatal 254 under 2.53 in every DOS configuration).
+  * Banked layout: resident 0000h-4FFFh; seventeen 3000h windows at physical 5000h + k*3000h (BBR 3k), each linked
+    at logical 5000h; -G0 fills gaps with 00h; the image ends at the last emitted byte (window 16, 37989h).
+  * Far calls go through 6-byte veneers (call __bank_call | __bank_jump, dw target, db BBR) that SLINK builds in
+    BANK_CODE after MMU180.  A veneer belongs to the first object in link order that names its target; the table
+    is those objects' blocks in reverse link order; inside an object, its .extern order.  RESIDENT\VORDER.ASM,
+    linked first, names every target in ROM order, so it owns the whole table (explicit-placement form).
+  * A banked routine reached only by jp gets a __bank_jump veneer; calling and jumping to one routine is a link
+    error (Fatal 214).
+  * SLINK takes CBAR from the first common-area-1 segment of FW.LNK (BSS first); an omit segment needs an at= that
+    agrees with CBR (+38000h).
+  * RAM: the map 8000h-F9FFh is linker-placed definitions, not equates (RAMMAP.TXT lists every cell; the units are
+    generated with the tree).  The units MODULES\RAM8000.C, RAMCnn.C and RAMAnn.ASM are linked in address order right after
+    ABSSYMS, so every address follows from the order alone; two segments as in 2.11, RAM8 (8000h-8041h, below the C
+    library's BSS) and BSS (from 80BEh, after the library's ERRNO and MMU180).  Two forms: a free-standing cell is a C
+    definition in a RAM8000.C / RAMCnn.C unit (one per cell, address order, the unused gaps as pad_XXXX arrays; SC180 lays
+    a unit's BSS out in reverse order of first declaration, so each unit declares its objects highest address first).  A
+    cell that contains other cells (a record whose members the MTR1 sources address as globals of their own, a table with
+    named elements, two views of one object: 13 containers, 114 cells inside them) is laid down in
+    assembly, MODULES\RAMAnn.ASM, with the container and every cell inside it as labels at their offsets and the layout
+    beside them as a struct-shaped comment; the cells keep their typed extern declarations in GLOBALS.H / RAMTYPES.H.
+    So is a cell the modules index with two element types of one stride (dial_entries): a label
+    without a type, since either type at a C definition changes the other group's indexing code.
+    The reason is the language: C has no symbol for a member of a definition, and SASM rejects a public equate relative
+    to an external (Error 54), while a view macro over the container ((*(T *)((uint8_t *)&outer + OFF))) changes the
+    code for an indexed array member (base-first indexing, +1 byte) and for a cell inside a nested container (two adds):
+    41 modules moved.  Record types the headers once defined inside a declaration live in INCLUDE\RAMTYPES.H; a module
+    whose declaration of a C-defined cell differs from the definition reads it through a private view
+    (#define x (*(T *)&x), folded by SC180: no Warning 184).  The reference-only object VORDER sits in the unused
+    resident gap (4800h; omit, no bytes) since the RAM map fills the logical F000h it used to take.
+  * Link form: FW.LNK keeps RESIDENT\VORDER.ASM as the first object (explicit veneer placement).  The link in object
+    order alone was tried on the finished tree: it makes all 487 veneers, but the table 3AF8h-4661h differs from the
+    ROM from its first slot (3AF8h: _call_digits_display_loop in the ROM, _des_key_schedule by object order), and the
+    ROM's order is not a sequence of per-object blocks (its 487 slots fall into 268 runs over 66 owning objects, and
+    inside 43 of them the order differs from the object's reference order), so no object order reproduces it.  Alias
+    spellings of a public (an _alt shape, a caller's own name for a routine) are bound by the -R lines of FW.LNK
+    (ALIASES.TXT), not by equates, so every reference is a reference SLINK sees.  The library-reference object an
+    earlier form of the link carried is retired: the 41 SC180.LIB members pull by reference and land at 0C34h-123Ah
+    in library order, the image is identical.
+  * Translation units: each module is one object of the original link, in ROM order; the far-call table pins the
+    objects.  A slotless function (no veneer) is reached only from its own object, so a slotless cross-object
+    reference forces one module (STABLOCK, UISTATE, CRDBCD, CALTONE), named after the first 2.11 module in ROM order,
+    the 2.11 sources in ROM order under their own header comments; 15 objects span more than one 2.11
+    module that way (UIDISP, PORTIO, CALPHVAL, PERTXQ, AUXDEV, CALACT, SPCITC, CRDTYPE, HWPORTCB, STABLOCK, CALPHSET, UISTATE, CFGEEP, HWBRDINI, CALTONE); MAP.TXT notes the forcing site of each.
+  * Declarations: one header per module (FOO.H for FOO.C, 82 of 173 headers) carries the prototypes of the functions
+    the module defines, as defined; the subsystem headers carry types, macros and ROM-object declarations; GLOBALS.H
+    the RAM cells (generated from the map).  A module declares nothing a header it includes declares.  A called
+    K&R extern against a prototyped definition raises SLINK Warning 184, so an extern carries the definition's
+    prototype unless the ROM needs default promotion or another shape: those externs stay in their module with their
+    header left out there (190); the three that SLINK sees as a type mismatch are booked in
+    ALIASES.TXT ("Forced declaration shapes").  A module that reads a RAM cell at another type than the definition
+    carries a private view (#define x (*(T *)&x)), never a second type at the linker.
+  * Hand assembly only for register-convention routines without a stack-ABI frame: 43 ASM\*.ASI fragments, each
+    included by its module at its ROM position (SIOCSIO idiom); never #asm inside C.  The resident kernel
+    (RESIDENT\*.ASM) is hand assembly throughout.
+  * Identifiers: SC180 1.60d and SASM keep 31 significant characters (Warning 767 beyond); SASM folds case, so
+    hand-assembly labels are upper-case in ASM\*.ASI and C names them in lower case.
+  * Task ids: INCLUDE\TASK_IDS.H and ASM\TASKIDSA.INC (generated with the tree) name the 38 MTR1 tasks; a
+    module that needs another id for a 2.11 name #undef/#defines it after the headers (a bare #define is ignored).
+  * Compiler floor: none remains.  slot_arm (MODULES\HWPORTCB.C, window 8, 677Ch-6870h) was booked as the one
+    hand-assembly exception because SC180 1.60d compiled the second store of `slot_tab[a].type = slot_tab[a].cfg5 =
+    slot_cfg[c][0]` three bytes shorter than the ROM (ld de,_slot_tab / add hl,de / ld (hl),a for ld e,a / ld c,l /
+    ld b,h / ld hl,_slot_tab / add hl,bc / ld (hl),e).  That was a declaration effect, not a compiler limit: once the
+    RAM map gave the cells their MTR1 types (slot_cfg_c693 uint8_t[5][3] as a label inside route_entry_pool, slot_tab
+    struct slot_ent[4]) the C text compiles to the ROM's bytes, so slot_arm is C like every other routine and the
+    fragment that held it is retired.

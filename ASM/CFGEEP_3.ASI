@@ -1,0 +1,38 @@
+; CFGEEP_3.ASI -- eeprom_send_cmd (7599h, 36 B), eeprom_shift_out_word (75BDh, 6 B), eeprom_shift_out_bits
+; (75C3h, 17 B).  send_cmd: a = command byte (OR c>>1), interrupts off, select the chip, clock one start bit
+; (b = 1, a = 1) and fall into the 8-bit word shifter; shift_out_word: h = byte, shifted MSB first; shift_out_bits:
+; a = bit pattern, b = count (the word shifter enters with a = next bit).
+_eeprom_send_cmd::
+	srl	c
+	or	a,c
+	ld	h,a
+	di
+	call	_eeprom_sk_low
+	ld	a,(_port40_out_shadow)
+	or	a,40h
+	ld	(_port40_out_shadow),a
+	out0	(60h),a
+	in0	a,(40h)
+	and	a,0feh
+	out0	(40h),a
+	call	_eeprom_clock_bit
+	ld	a,1h
+	ld	b,a
+	call	_eeprom_shift_out_bits
+_eeprom_shift_out_word::
+	ld	b,8h
+L7s_bit:
+	xor	a,a
+	rl	h
+	adc	a,a
+_eeprom_shift_out_bits::
+	ld	c,a
+	in0	a,(40h)
+	and	a,0feh
+	or	a,c
+	out0	(40h),a
+	call	_eeprom_clock_bit
+	dec	b
+	jr	nz,L7s_bit
+	ret
+	.extern	_port40_out_shadow

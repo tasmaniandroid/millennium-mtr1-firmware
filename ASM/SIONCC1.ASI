@@ -1,0 +1,46 @@
+;
+; SIONCC1.ASI: asci1_isr @ 03:7ca7 (61 B) -- ASCI1 interrupt entry (MTR1: register save/restore and
+; the critical-section flag inline; 2.11 called _isr_enter_save_regs/_isr_exit_restore_regs)
+_ASCI1_ISR::
+	di
+	push	af
+	push	bc
+	push	de
+	push	hl
+	ex	af,af'
+	exx
+	push	af
+	push	bc
+	push	de
+	push	hl
+	push	ix
+	ld	a,1h
+	ld	(_crit_nest),a
+	in0	a,(5h)
+	ld	e,a
+	and	a,0f0h
+	jr	z,L7cc8
+	in0	a,(9h)
+	ld	l,a
+	call	_NCC_RX_PARSE_BYTE
+L7cc8:
+	in0	a,(5h)
+	and	a,3h
+	cp	a,3h
+	call	z,_modem_asci1_tx_next_byte
+	xor	a,a
+	ld	(_crit_nest),a
+	pop	ix
+	pop	hl
+	pop	de
+	pop	bc
+	pop	af
+	exx
+	ex	af,af'
+	pop	hl
+	pop	de
+	pop	bc
+	pop	af
+	ei
+	ret
+	.extern	_crit_nest

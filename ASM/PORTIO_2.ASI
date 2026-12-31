@@ -1,0 +1,7 @@
+; PORTIO_2.ASI: port_in @ w00:7ff9 (6 B) -- hand-written routine (2.11: BUFRIN_6.ASI, 03:6327)
+_PORT_IN::
+	ld	b,h
+	ld	c,l
+	in	a,(c)
+	ld	l,a
+	ret

@@ -1,0 +1,10 @@
+; CNUARB_4.ASI: coin_uart_isr @ w11:7cfc (19 B) -- hand-written routine (MTR1 PBAXS05, ASCI0 interrupt)
+_COIN_UART_ISR::
+	in0	a,(4h)
+	and	a,0f0h
+	call	nz,_COIN_UART_RX_EVENT_POST
+	in0	a,(4h)
+	and	a,3h
+	cp	a,3h
+	call	z,_COIN_UART_TX_NEXT_OR_DIS
+	ret

@@ -1,0 +1,236 @@
+; SIONCC_4.ASI: ncc_rx_parse_byte @ 03:7d85 (452 B) -- hand-written routine
+; TASK_<role> kernel task ids (generated per ROM)
+	.include	"ASM\TASKIDSA.INC"
+_NCC_RX_PARSE_BYTE::
+	ld	a,e
+	and	a,70h
+	jr	z,L7d92
+	in0	a,(1h)
+	and	a,0f7h
+	out0	(1h),a
+L7d92:
+	xor	a,a
+	ld	(_ram_ef0f),a
+	ld	a,(_ncc_rx_state)
+	and	a,80h
+	jr	nz,L7dbd
+	ld	a,e
+	and	a,70h
+	jr	z,L7dbe
+	ld	b,80h
+	ld	a,(_ncc_rx_state)
+	cp	a,2h
+	jr	c,L7db9
+	ld	a,(_rx_ctrl_class)
+	and	a,a
+	jr	nz,L7db9
+	ld	e,2h
+L7db3:
+	ld	a,e
+	ld	(_ncc_rx_error_code),a
+	ld	b,81h
+L7db9:
+	ld	a,b
+	ld	(_ncc_rx_state),a
+L7dbd:
+	ret
+L7dbe:
+	ld	e,l
+	ld	ix,(_ncc_slot_ptr)
+	ld	a,(_ncc_rx_state)
+	cp	a,0h
+	jr	nz,L7de9
+	ld	b,80h
+	ld	a,e
+	cp	a,2h
+	jr	nz,L7db9
+	ld	a,(ix+6h)
+	and	a,80h
+	jr	nz,L7db9
+	ld	(ix+7h),a
+	xor	a,a
+	ld	(ix+0h),a
+	ld	(ix+1h),a
+	call	_CRC16_UPDATE_BYTE
+	ld	b,1h
+	jr	L7db9
+L7de9:
+	cp	a,1h
+	jr	nz,L7e24
+	ld	(ix+8h),e
+	call	_CRC16_UPDATE_BYTE
+	ld	b,80h
+	ld	a,e
+	and	a,0d8h
+	cp	a,18h
+	jr	z,L7db9
+	and	a,0c0h
+	jr	nz,L7db9
+	ld	a,e
+	and	a,3h
+	ld	(_ncc_slot_index),a
+	ld	a,e
+	ld	b,2h
+	and	a,38h
+	ld	(_rx_ctrl_class),a
+	jr	nz,L7db9
+	ld	hl,(_dl_schedule_timer_arg)
+	ld	(ix+2h),l
+	ld	(ix+3h),h
+	ld	hl,(_dl_schedule_timer_arg+2)
+	ld	(ix+4h),l
+	ld	(ix+5h),h
+	jr	L7db9
+L7e24:
+	cp	a,2h
+	jr	nz,L7e62
+	ld	(ix+9h),e
+	call	_CRC16_UPDATE_BYTE
+	ld	b,80h
+	ld	a,(_rx_ctrl_class)
+	and	a,a
+	jr	z,L7e41
+	ld	a,e
+	cp	a,5h
+	jp	nz,L7db9
+	ld	b,4h
+	jp	L7db9
+L7e41:
+	ld	a,e
+	cp	a,0bh
+	jr	nc,L7e4b
+	ld	e,6h
+	jp	L7db3
+L7e4b:
+	push	ix
+	pop	hl
+	ld	de,0ah
+	add	hl,de
+	ld	(_ncc_rx_data_ptr),hl
+	ld	a,(ix+9h)
+	sub	a,5h
+	ld	(_ncc_rx_remaining),a
+	ld	b,3h
+	jp	L7db9
+L7e62:
+	cp	a,3h
+	jr	nz,L7e81
+	ld	hl,(_ncc_rx_data_ptr)
+	ld	(hl),e
+	inc	hl
+	ld	(_ncc_rx_data_ptr),hl
+	call	_CRC16_UPDATE_BYTE
+	ld	a,(_ncc_rx_remaining)
+	dec	a
+	ld	(_ncc_rx_remaining),a
+	and	a,a
+	jp	nz,L7dbd
+	ld	b,4h
+	jp	L7db9
+L7e81:
+	cp	a,4h
+	jr	nz,L7e8c
+	ld	de,104h
+	ld	b,5h
+	jr	L7e95
+L7e8c:
+	cp	a,5h
+	jr	nz,L7e9d
+	ld	de,105h
+	ld	b,6h
+L7e95:
+	add	ix,de
+	ld	(ix+0h),l
+	jp	L7db9
+L7e9d:
+	cp	a,6h
+	jp	nz,_NCC_RX_ERR_POST_CODE7
+	ld	a,e
+	ld	e,3h
+	cp	a,3h
+	jp	nz,L7f3d
+	ld	e,4h
+	ld	l,(ix+0h)
+	ld	h,(ix+1h)
+	push	ix
+	ld	bc,104h
+	add	ix,bc
+	ld	c,(ix+0h)
+	ld	b,(ix+1h)
+	pop	ix
+	xor	a,a
+	sbc	hl,bc
+	jr	nz,L7f3d
+	ld	a,(_rx_ctrl_class)
+	and	a,a
+	jr	nz,L7f2a
+	ld	e,5h
+	ld	a,(_ncc_terminal_id)
+	ld	b,(ix+0ah)
+	cp	a,b
+	jp	nz,L7db3
+	ld	a,(_ncc_terminal_id+1)
+	ld	b,(ix+0bh)
+	cp	a,b
+	jp	nz,L7db3
+	ld	a,(_ncc_terminal_id+2)
+	ld	b,(ix+0ch)
+	cp	a,b
+	jp	nz,L7db3
+	ld	a,(_ncc_terminal_id+3)
+	ld	b,(ix+0dh)
+	cp	a,b
+	jp	nz,L7db3
+	ld	a,(_ncc_terminal_id+4)
+	ld	b,(ix+0eh)
+	cp	a,b
+	jp	nz,L7db3
+	ld	(_ncc_rx_frame_ptr),ix
+	ld	a,(ix+6h)
+	or	a,80h
+	ld	(ix+6h),a
+	push	ix
+	pop	hl
+	ld	de,107h
+	add	hl,de
+	ld	a,(_ncc_slots_end_ptr)
+	cp	a,l
+	jr	nz,L7f22
+	ld	a,(_ncc_slots_end_ptr+1)
+	cp	a,h
+	jr	nz,L7f22
+	ld	hl,_ncc_slots_ef16
+L7f22:
+	ld	(_ncc_slot_ptr),hl
+	ld	de,80h
+	jr	L7f33
+L7f2a:
+	ld	a,(ix+8h)
+	ld	(_ncc_rx_ack_flags),a
+	ld	de,40h
+L7f33:
+	ld	l,TASK_NCC_L2
+	call	_task_post_evt_nodata
+	ld	b,0h
+	jp	L7db9
+L7f3d:
+	ld	a,(_rx_ctrl_class)
+	and	a,a
+	jp	z,L7db3
+	ld	b,80h
+	jp	L7db9
+	.extern	_ram_ef0f
+	.extern	_ncc_rx_state
+	.extern	_rx_ctrl_class
+	.extern	_ncc_rx_error_code
+	.extern	_ncc_slot_ptr
+	.extern	_ncc_slot_index
+	.extern	_dl_schedule_timer_arg
+	.extern	_ncc_rx_data_ptr
+	.extern	_ncc_rx_remaining
+	.extern	_ncc_terminal_id
+	.extern	_ncc_rx_frame_ptr
+	.extern	_ncc_slots_end_ptr
+	.extern	_ncc_rx_ack_flags
+	.extern	_task_post_evt_nodata
+	.extern	_ncc_slots_ef16

@@ -1,0 +1,383 @@
+/* RATMSGB.C -- MTR1 PBAXS05 window 12 590Dh-62D1h: rate-message display task (start/stop/advance, char feed).
+ * 8 C functions; 2.11 counterpart: RATMSG.C (the message-buffer init piece is RATMSG.C in window 2).
+ */
+#include "TYPES.H"
+#include "BUFPOOL.H"
+#include "RAMBLKS.H"
+#include "CARDSLOT.H"
+#include "DT6.H"
+#include "CALLBUFS.H"
+#include "APDUFN.H"
+#include "KERNEL.H"
+#include "UI.H"
+#include "CARD.H"
+#include "GLOBALS.H"
+#include "CALL.H"
+#include "AUXDEV.H"
+#include "CALSHOW.H"
+#include "RATMSG.H"
+#include "UIDISP.H"
+#include "RTCCAL.H"
+/* prototypes from KIPC.H, LRCSTATE.H, VFDDRV.H, which this module does not include (it declares one of
+   their functions with the shape its ROM code was compiled against) */
+extern void task_signal(uint8_t task, uint16_t mask);   /* hand asm, RESIDENT/KIPC.ASM */
+extern void vfd_clear_line(uint8_t row);
+extern void vfd_ctrl_cmd(uint8_t code, uint8_t arg);
+extern void vfd_put_char(uint8_t ch);
+
+#define RM_ENT(i) (rate_msg_entries + (uint16_t)(i) * 24 + 4)
+
+/* digit table "0123456789ABCDEF" in the resident constants @014a */
+#define DG(x) (((uint8_t *)0x14a)[x])
+
+#define ENTP (rate_msg_entries + (uint16_t)rate_msg_entry_index * 24)
+
+/* ---- functions this module calls ---- */
+extern void *_memset();
+extern void task_clear_flags();
+extern void task_clear_flags4_locked(uint16_t task, uint16_t bits);
+extern void task_set_flags();
+extern void vfd_set_cursor(uint8_t);
+
+/* ---- functions defined in this module ---- */
+uint8_t *rate_msg_next_index(void);
+void rate_msg_advance_task_1f(void);
+void rate_msg_start(uint8_t flag);
+void rate_msg_stop(void);
+void feed_20_chars(void);
+int rate_msg_display_handler_large(uint8_t unused_arg);
+void feed_next_char_ptr9097(uint8_t flag);
+void rate_msg_format_amount_line(void);
+
+uint8_t *rate_msg_next_index(void)
+{
+    uint8_t i, b = 0, lim = 0x14;
+    if (rate_msg_option_flags & 6) {
+        if (call_state == 0)
+            lim = 0x0a;
+        else
+            b = 0x0a;
+    }
+    if ((i = rate_msg_entry_index + 1) >= lim || *RM_ENT(i) == 0)
+        return RM_ENT(b);
+    return RM_ENT(i);
+}
+
+void rate_msg_advance_task_1f(void)
+{
+    uint8_t b = 0, lim = 0x14;
+    task_clear_flags(TASK_RATE_MSG, 4);
+    if (rate_msg_option_flags & 6) {
+        if (call_state == 0)
+            lim = 0x0a;
+        else
+            b = 0x0a;
+    }
+    rate_msg_char_count = 0;
+    if (++rate_msg_entry_index >= lim || *RM_ENT(rate_msg_entry_index) == 0) {
+        if (craft_session_active == 0 && (rate_msg_option_flags & 8) && (ui_cardslot_flags.b.lo & 1) && rate_msg_busy_flag == 0) {
+            rate_msg_format_amount_line();
+        } else {
+            rate_msg_busy_flag = 0;
+            rate_msg_entry_index = b;
+        }
+    }
+    if (rate_msg_busy_flag == 0) {
+        if ((rate_msg_display_state = (*(rate_msg_entries + (uint16_t)rate_msg_entry_index * 24 + 1 + 1)) & 0x0f) == 5)
+            rate_msg_display_state = 3;
+        rate_msg_line_start_ptr = rate_msg_read_ptr = RM_ENT(rate_msg_entry_index);
+        task_signal(TASK_RATE_MSG, 8);
+    }
+}
+
+void rate_msg_start(uint8_t flag)
+{
+    if ((!call_state && rate_msg_start_cond_c744) || (call_state && rate_msg_start_cond_c834)) {
+        rate_msg_active_flag = 1;
+        vfd_ctrl_cmd(0x15, 0);
+        if (flag)
+            vfd_clear_line(1);
+        vfd_set_cursor(0x27);
+        if (!(rate_msg_option_flags & 6) || call_state)
+            rate_msg_entry_index = 0x14;
+        else
+            rate_msg_entry_index = 0x0a;
+        rate_msg_cur_char = 0x20;
+        rate_msg_display_state = 0x11;
+        task_set_flags(TASK_RATE_MSG, 3, 100);
+        rate_msg_busy_flag = 0;
+    }
+}
+
+void rate_msg_stop(void)
+{
+    if (rate_msg_active_flag == 0)
+        return;
+    rate_msg_active_flag = 0;
+    task_clear_flags4_locked(TASK_RATE_MSG, 8);
+    task_clear_flags(TASK_RATE_MSG, 3);
+    task_clear_flags(TASK_RATE_MSG, 4);
+}
+
+/* feed_20_chars: a feed routine between rate routines -- the ROM places it here (link order kept) */
+
+void feed_20_chars(void)
+{
+    uint8_t i;
+    vfd_column = 0x14;
+    for (i = 0; i < 0x14; i++) {
+        if (*rate_msg_read_ptr)
+            rate_msg_cur_char = *rate_msg_read_ptr;
+        feed_next_char_ptr9097(0);
+    }
+}
+
+/* rate_msg_display_handler_large: a rate routine between feed routines -- the ROM places it here (link order kept) */
+
+int rate_msg_display_handler_large(uint8_t unused_arg)
+{
+    if (!(ncc_dla_state_flags.b.craft_call_mode_flags & 0x20))
+        goto done;
+    if (rate_msg_active_flag)
+        goto SW;
+    if (ui_dial_flag0_test())
+        goto SW;
+    if ((event_grp23.w & 0x10) && (rate_msg_option_flags & 4)) {
+        if (!(call_flags_a & 0x40))
+            goto S;
+        if (!(call_flags_a & 0x40))
+            goto done;
+        if (ui_prompt_elapsed.l < cfg_elapsed_limit_c724)
+            goto done;
+S:
+        rate_msg_start(0);
+        if (call_flags_a & 0x40)
+            goto done;
+        ui_state_set(0x16);
+        goto done;
+    }
+    if (event_grp23.w & 0x20) {
+        if (rate_msg_option_flags & 2)
+            rate_msg_start(0);
+    }
+    goto done;
+SW:
+    switch (rate_msg_display_state) {
+    case 0:
+        if (event_grp23.w & 8) {
+            if (*(ENTP + 1 + 1) & 0x40)
+                vfd_clear_line(1);
+            if (*(uint16_t *)ENTP)
+                feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 3, *(uint16_t *)ENTP);
+        }
+        if (event_grp0.b.ctl_events & 4)
+            rate_msg_advance_task_1f();
+        break;
+    case 1:
+        if (event_grp23.w & 8) {
+            if (*(ENTP + 1 + 1) & 0x40)
+                vfd_clear_line(1);
+            feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 3, *(uint16_t *)ENTP);
+            task_set_flags(TASK_RATE_MSG, 4, 0x7d);
+            rate_msg_display_state = 0x12;
+        }
+        if (event_grp0.b.ctl_events & 8) {
+            rate_msg_read_ptr = rate_msg_line_start_ptr;
+            feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 4, 0x7d);
+            rate_msg_display_state = 0x12;
+        }
+        if (event_grp0.b.ctl_events & 4) {
+            rate_msg_cur_char = 0x20;
+            rate_msg_advance_task_1f();
+        }
+        break;
+    case 0x12:
+        if (event_grp0.b.ctl_events & 8) {
+            vfd_clear_line(1);
+            task_set_flags(TASK_RATE_MSG, 4, 0x19);
+            rate_msg_display_state = 1;
+        }
+        if (event_grp0.b.ctl_events & 4)
+            rate_msg_display_state = 0x11;
+        break;
+    case 2:
+        if (event_grp23.w & 8) {
+            if (*(ENTP + 1 + 1) & 0x40)
+                vfd_clear_line(1);
+            feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 3, *(uint16_t *)ENTP);
+            task_set_flags(TASK_RATE_MSG, 4, 0x7d);
+            rate_msg_display_state = 0x14;
+        }
+        if (event_grp0.b.ctl_events & 8) {
+            rate_msg_read_ptr = rate_msg_line_start_ptr;
+            feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 4, 0x7d);
+            rate_msg_display_state = 0x14;
+        }
+        if (event_grp0.b.ctl_events & 4)
+            rate_msg_advance_task_1f();
+        rate_msg_cur_char = 0x20;
+        break;
+    case 0x14:
+        if (event_grp0.b.ctl_events & 8) {
+            vfd_clear_line(1);
+            task_set_flags(TASK_RATE_MSG, 4, 0x0f);
+            rate_msg_display_state = 0x13;
+        }
+        if (event_grp0.b.ctl_events & 4)
+            rate_msg_display_state = 0x11;
+        break;
+    case 0x13:
+        if (event_grp0.b.ctl_events & 8) {
+            rate_msg_read_ptr = rate_msg_next_index();
+            feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 4, 0x7d);
+            rate_msg_display_state = 0x15;
+        }
+        if (event_grp0.b.ctl_events & 4)
+            rate_msg_display_state = 0x11;
+        rate_msg_cur_char = 0x20;
+        break;
+    case 0x15:
+        if (event_grp0.b.ctl_events & 8) {
+            vfd_clear_line(1);
+            task_set_flags(TASK_RATE_MSG, 4, 0x0f);
+            rate_msg_display_state = 2;
+        }
+        if (event_grp0.b.ctl_events & 4)
+            rate_msg_display_state = 0x11;
+        break;
+    case 3:
+        if (event_grp23.w & 8) {
+            if (*(ENTP + 1 + 1) & 0x40) {
+                vfd_clear_line(1);
+                rate_msg_cur_char = 0x20;
+            }
+            vfd_column = 0x27;
+            feed_next_char_ptr9097(1);
+            if (rate_msg_task_arg_c72e)
+                task_set_flags(TASK_RATE_MSG, 3, rate_msg_task_arg_c72e);
+            else
+                task_set_flags(TASK_RATE_MSG, 3, 0x0a);
+            rate_msg_char_count = 0;
+        } else {
+            if (!(event_grp0.b.ctl_events & 4))
+                break;
+            if (++rate_msg_char_count < 0x14) {
+                vfd_column = 0x27;
+                feed_next_char_ptr9097(1);
+                if (rate_msg_task_arg_c72e)
+                    task_set_flags(TASK_RATE_MSG, 3, rate_msg_task_arg_c72e);
+                else
+                    task_set_flags(TASK_RATE_MSG, 3, 0x0a);
+            } else {
+                if ((rate_msg_display_state = *(ENTP + 1 + 1) & 0x0f) == 5) {
+                    rate_msg_display_state = 4;
+                    rate_msg_char_count = 0;
+                } else {
+                    rate_msg_display_state = 0x11;
+                }
+                task_set_flags(TASK_RATE_MSG, 3, *(uint16_t *)ENTP);
+            }
+        }
+        break;
+    case 4:
+        if (event_grp23.w & 8) {
+            if (*(ENTP + 1 + 1) & 0x40)
+                vfd_clear_line(1);
+            feed_20_chars();
+            task_set_flags(TASK_RATE_MSG, 3, *(uint16_t *)ENTP);
+        } else {
+            if (!(event_grp0.b.ctl_events & 4))
+                break;
+            if (rate_msg_char_count++ < 0x14) {
+                vfd_ctrl_cmd(0x15, 0);
+                vfd_column = 0x27;
+                vfd_set_cursor(vfd_column);
+                vfd_put_char(rate_msg_cur_char);
+                vfd_put_char(0x20);
+                rate_msg_cur_char = 0x20;
+                if (rate_msg_task_arg_c72e)
+                    task_set_flags(TASK_RATE_MSG, 3, rate_msg_task_arg_c72e);
+                else
+                    task_set_flags(TASK_RATE_MSG, 3, 0x0a);
+            } else {
+                rate_msg_cur_char = 0x20;
+                rate_msg_advance_task_1f();
+            }
+        }
+        break;
+    case 0x11:
+        if (event_grp0.b.ctl_events & 0x0c)
+            rate_msg_advance_task_1f();
+        break;
+    default:
+        rate_msg_advance_task_1f();
+        break;
+    }
+done:
+    return 0;
+}
+
+/* feed_next_char_ptr9097: a feed routine between rate routines -- the ROM places it here (link order kept) */
+
+void feed_next_char_ptr9097(uint8_t flag)
+{
+    vfd_ctrl_cmd(0x15, 0);
+    vfd_set_cursor(vfd_column);
+    if (flag && *rate_msg_read_ptr) {
+        vfd_put_char(rate_msg_cur_char);
+        rate_msg_cur_char = *rate_msg_read_ptr;
+    }
+    vfd_put_char(*rate_msg_read_ptr++);
+}
+
+void rate_msg_format_amount_line(void)
+{
+    uint8_t tm[6];
+    uint8_t buf[20];
+    uint8_t ch;
+    rtc_epoch_to_datetime((uint32_t *)&dl_schedule_timer_arg, (struct dt6 *)tm);
+    rate_msg_busy_flag = 1;
+    if (tm[0] >= 100)
+        tm[0] -= 100;
+    if (rate_msg_option_flags & 0x10) {
+        if (tm[3] > 12)
+            tm[3] -= 12;
+        if (tm[3] == 0)
+            tm[3] = 12;
+    }
+    if (tm[3] / 10 == 0)
+        ch = ' ';
+    else
+        ch = DG(tm[3] / 10);
+    buf[0] = ' ';
+    buf[1] = ' ';
+    buf[2] = DG(tm[2] / 10);
+    buf[3] = DG(tm[2] % 10);
+    buf[4] = '/';
+    buf[5] = DG(tm[1] / 10);
+    buf[6] = DG(tm[1] % 10);
+    buf[7] = '/';
+    buf[8] = DG(tm[0] / 10 % 10);
+    buf[9] = DG(tm[0] % 10);
+    buf[10] = ' ';
+    buf[11] = ' ';
+    buf[12] = ' ';
+    buf[13] = ch;
+    buf[14] = DG(tm[3] % 10);
+    buf[15] = ':';
+    buf[16] = DG(tm[4] / 10);
+    buf[17] = DG(tm[4] % 10);
+    buf[18] = ' ';
+    buf[19] = ' ';
+    rate_msg_display_state = 0;
+    rate_msg_line_start_ptr = rate_msg_read_ptr = buf;
+    vfd_clear_line(1);
+    feed_20_chars();
+    task_set_flags(TASK_RATE_MSG, 3, 400);
+}
